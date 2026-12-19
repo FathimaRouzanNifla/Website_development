@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+@theme {
+  --color-gv-navy: #092653;
+  --color-gv-dark: #142D4E;
+  --color-gv-green: #62C900;
+  --color-gv-green-light: #8BD93B;
+  --color-gv-green-ink: #356D00;
+  --color-gv-white: #FFFFFF;
+  --color-gv-paper: #F7F9F5;
+  --color-gv-desk: #E8ECE5;
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: var(--font-sans);
+    background-color: var(--color-gv-desk);
+    color: var(--color-gv-navy);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+}
+
+/* Studio desk subtle architectural grid */
+.studio-desk-bg {
+  background-color: #e6ebe3;
+  background-image:
+    radial-gradient(ellipse at 50% 35%, rgba(255, 255, 255, 0.72) 0%, rgba(230, 235, 227, 0.94) 68%, rgba(214, 222, 211, 0.98) 100%);
+}
+
+/* StPageFlip realistic book surfaces & shadows */
+.gv-flipbook-wrapper {
+  perspective: 2200px;
+}
+
+.gv-page-sheet {
+  background-color: #ffffff;
+  color: #092653;
+  overflow: hidden;
+  box-sizing: border-box;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.gv-page-sheet.stf__item {
+  box-shadow: inset 0 0 0 1px rgba(9, 38, 83, 0.06);
+}
+
+/* Inner spine gutter shading on left/right facing pages */
+.gv-page-left::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 28px;
+  pointer-events: none;
+  background: linear-gradient(
+    to left,
+    rgba(9, 38, 83, 0.09) 0%,
+    rgba(9, 38, 83, 0.03) 38%,
+    rgba(9, 38, 83, 0) 100%
+  );
+  z-index: 30;
+}
+
+.gv-page-right::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 28px;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    rgba(9, 38, 83, 0.08) 0%,
+    rgba(9, 38, 83, 0.025) 38%,
+    rgba(9, 38, 83, 0) 100%
+  );
+  z-index: 30;
+}
+
+/* Cover pages skip inner gutter shade */
+.gv-page-cover::after {
+  display: none;
+}
+
+/* Physical stacked paper edges under the open spread */
+.gv-book-stack-shadow {
+  filter: drop-shadow(0 28px 46px rgba(9, 38, 83, 0.22))
+          drop-shadow(0 8px 18px rgba(9, 38, 83, 0.12));
+}
+
+/* Subtle paper tooth overlay for editorial realism */
+.gv-paper-texture {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(9, 38, 83, 0.012) 100%
+  );
+}
+
+/* Thumbnail scrollbar */
+.gv-scroll-thin::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.gv-scroll-thin::-webkit-scrollbar-track {
+  background: rgba(9, 38, 83, 0.05);
+}
+.gv-scroll-thin::-webkit-scrollbar-thumb {
+  background: rgba(9, 38, 83, 0.24);
+  border-radius: 999px;
+}
+
+/* Dedicated A4 Print / Save-as-PDF Stylesheet */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html,
+  body,
+  #root {
+    background: #ffffff !important;
+    height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .gv-no-print {
+    display: none !important;
+  }
+
+  .gv-print-deck {
+    display: block !important;
+  }
+
+  .gv-print-page {
+    width: 210mm !important;
+    height: 297mm !important;
+    overflow: hidden !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    position: relative !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .gv-print-page:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+}
+
+.gv-print-deck {
+  display: none;
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

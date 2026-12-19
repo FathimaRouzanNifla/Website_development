@@ -1,0 +1,6 @@
+{
+  "name": "GenVibe Solutions Catalogue",
+  "description": "Official 2026–2027 Website Design, Development & Subscription Plans interactive 3D flipbook commercial catalogue by GenVibe Solutions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

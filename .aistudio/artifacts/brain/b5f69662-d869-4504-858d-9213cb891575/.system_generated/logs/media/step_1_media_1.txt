@@ -1,0 +1,1442 @@
+# MASTER PROJECT PROMPT
+# GENVIBE SOLUTIONS
+## PREMIUM INTERACTIVE WEBSITE DEVELOPMENT CATALOGUE — REALISTIC 3D FLIPBOOK EXPERIENCE
+
+### ROLE & CREATIVE RESPONSIBILITY
+
+Work as an award-winning senior graphic designer, luxury editorial art director, corporate publication designer, UI/UX specialist, brand identity designer and senior frontend developer.
+
+Your task is to create an exceptional digital commercial publication for **GenVibe Solutions**.
+
+I have provided:
+1. The original GenVibe Solutions logo.
+2. The Website Design, Development & Subscription Plans Commercial Service Catalogue (2026–2027).
+
+Use the uploaded logo as the official brand identity.
+Use the uploaded commercial catalogue as the single source of truth for all services, prices, package features, payment terms and conditions.
+
+Do not create a basic website or ordinary pricing cards.
+
+Create a complete, premium, interactive digital publication that looks and feels like a professionally art-directed corporate magazine.
+
+**THE MOST IMPORTANT REQUIREMENT:**
+
+When a customer opens the catalogue, they must see a beautiful professional front cover.
+
+When they click the next arrow, the page must physically turn like a real printed magazine.
+
+When they reach a development package or subscription plan, they must see a dedicated, professionally designed full-page advertising poster.
+
+Every package must have its own unique visual composition.
+
+The finished product must be suitable for presenting to prospective clients as the official GenVibe Solutions Website Design & Development Catalogue.
+
+---
+
+# PART 01 — BRAND IDENTITY
+
+Use the uploaded original GenVibe Solutions logo.
+
+### Logo requirements
+
+- Use the uploaded logo without recreating it.
+- Do not distort, stretch, rotate or recolour it.
+- Maintain its original proportions.
+- Use appropriate clear space around it.
+- Position it professionally on the cover, selected internal pages and back cover.
+- Use the original logo file wherever possible.
+
+### Official brand colours
+
+- Deep Navy Blue: #092653
+- Dark Blue: #142D4E
+- Vibrant Green: #62C900
+- Light Green: #8BD93B
+- White: #FFFFFF
+- Off-white: #F7F9F5
+
+### Visual identity
+
+Create a premium light-theme publication.
+
+Use:
+- White and off-white as primary backgrounds.
+- Deep navy for major typography and structural elements.
+- Vibrant green for prices, highlights and important information.
+- Light green sparingly for subtle visual depth.
+- Soft neutral grey for secondary information.
+
+### Strict colour restrictions
+
+Never introduce:
+- Purple
+- Cyan
+- Orange
+- Pink
+- Red
+- Yellow
+- Unrelated gradients
+- Full-page black backgrounds
+- Random neon colours
+
+The entire publication must remain recognisably GenVibe Solutions.
+
+### Brand positioning
+
+GENVIBE SOLUTIONS
+
+Technology that works for your business.
+
+BUILD. OPERATE. GROW.
+
+Publication focus:
+
+WEBSITE DESIGN, DEVELOPMENT & SUBSCRIPTION PLANS.
+
+---
+
+# PART 02 — CREATIVE CONCEPT
+
+## A PREMIUM CORPORATE TECHNOLOGY CATALOGUE
+
+Design this publication as a combination of:
+
+- Luxury corporate editorial design.
+- High-end technology brand presentation.
+- Premium commercial pricing catalogue.
+- Modern Swiss-inspired graphic design.
+- Sophisticated website and digital product visualisation.
+- Professional advertising poster composition.
+- Minimalist geometric artwork.
+
+The result must look custom-designed for GenVibe Solutions.
+
+### Visual direction
+
+Use:
+- Oversized typography.
+- Large editorial numbers.
+- Asymmetrical layouts.
+- Sophisticated whitespace.
+- Premium pricing treatments.
+- Abstract website interface compositions.
+- Browser-window-inspired graphic elements.
+- Elegant geometric structures.
+- Layered visual elements.
+- Professional typography.
+- Subtle shadows and depth.
+- Carefully structured pricing tables.
+- High-quality technology imagery where appropriate.
+
+Use original abstract website and digital product visuals.
+
+Avoid generic stock photographs, generic laptop mockups and repetitive website templates.
+
+Every page must have its own visual identity while maintaining a consistent brand system.
+
+---
+
+# PART 03 — REALISTIC 3D PAGE-FLIP EXPERIENCE
+
+Build a genuine interactive digital book viewer.
+
+This is a fundamental requirement.
+
+### Required functionality
+
+1. Open on the front cover.
+2. Turn pages forward using the right arrow.
+3. Turn pages backward using the left arrow.
+4. Implement realistic 3D page-turn animation.
+5. Show natural page shadows.
+6. Display page depth and paper thickness.
+7. Support front and back page surfaces.
+8. Provide thumbnail navigation.
+9. Support keyboard arrow navigation.
+10. Support touchscreen swipe gestures.
+11. Provide fullscreen mode.
+12. Provide zoom controls.
+13. Show current page numbers.
+14. Include a table of contents.
+15. Provide print/download functionality.
+16. Allow users to return to the cover.
+
+### Page-turn effect
+
+Implement a genuine page-flipping library such as StPageFlip or react-pageflip.
+
+The animation must include:
+- 3D perspective.
+- Natural page rotation.
+- Realistic page shadows.
+- Paper thickness.
+- Page stacking.
+- Smooth page transitions.
+- Natural turning speed.
+- Proper front and back page rendering.
+
+Do not replace the page-turn effect with a basic slide, fade or carousel.
+
+### Desktop presentation
+
+- Centre the publication.
+- Display a two-page spread where appropriate.
+- Use realistic page edges.
+- Show a subtle central binding.
+- Maintain comfortable reading dimensions.
+
+### Mobile presentation
+
+- Show one portrait page at a time.
+- Maintain page-turn interaction.
+- Support touch gestures.
+- Keep pricing readable.
+- Prevent horizontal overflow.
+
+---
+
+# PART 04 — PAGE FORMAT
+
+Use A4 portrait publication dimensions.
+
+Aspect ratio: 210:297.
+
+Create individual HTML/CSS page compositions.
+
+Do not simply embed the uploaded document as a PDF.
+
+Use the uploaded document only as the source of commercial information.
+
+Redesign every page from scratch.
+
+Maintain:
+- Consistent margins.
+- Consistent typography.
+- Consistent brand colours.
+- Professional page numbering.
+- Consistent footer treatment.
+- Publication identity.
+
+Create approximately 20–24 pages, adding pages if necessary to preserve readability.
+
+Never squeeze excessive information onto one page.
+
+---
+
+# PART 05 — FRONT COVER
+
+## PAGE 01 — FRONT COVER
+
+Create an exceptional premium corporate technology magazine cover.
+
+Small top label:
+
+GENVIBE SOLUTIONS
+
+Main title:
+
+WEBSITE DESIGN
+& DEVELOPMENT
+
+Supporting headline:
+
+Your Business.
+Your Digital Presence.
+Your Next Opportunity.
+
+Supporting description:
+
+Professional websites, online stores and custom digital solutions designed to help businesses establish, operate and expand their online presence.
+
+Include:
+
+WEBSITE DESIGN & DEVELOPMENT
+COMMERCIAL SERVICE CATALOGUE | 2026–2027
+
+Market:
+
+SRI LANKA | INTERNATIONAL
+
+### Art direction
+
+Create a visually striking editorial composition.
+
+Use:
+- Large typography.
+- Abstract browser-window elements.
+- Sophisticated geometric shapes.
+- Premium navy and green colour blocking.
+- Subtle depth and layering.
+- Original digital interface-inspired artwork.
+
+The GenVibe logo must be clearly visible.
+
+The cover must look like a premium technology company's printed publication, not a conventional website hero section.
+
+---
+
+# PART 06 — INTRODUCTION
+
+## PAGE 02 — INTRODUCING GENVIBE WEBSITE SOLUTIONS
+
+Headline:
+
+A BETTER WEBSITE STARTS WITH THE RIGHT APPROACH.
+
+Use this introduction:
+
+Your website is often the first interaction customers have with your business.
+
+GenVibe Solutions provides professional website design, development, e-commerce and custom application services to help businesses establish a strong digital presence.
+
+We offer two flexible ways to build your online presence:
+
+01 — ONE-TIME WEBSITE DEVELOPMENT
+
+Purchase your website through a project-based development arrangement.
+
+02 — WEBSITE SUBSCRIPTION PLANS
+
+Launch a professional managed website through predictable monthly payments.
+
+Include:
+
+One-time development gives customers a separately scoped website project, while subscriptions provide an ongoing managed website service.
+
+### Art direction
+
+Create a premium introduction spread.
+
+Use two large visual sections to distinguish the two service models.
+
+One should represent website ownership through project development.
+
+The other should represent managed website subscriptions.
+
+---
+
+# PART 07 — ONE-TIME WEBSITE DEVELOPMENT
+
+## PAGE 03 — ONE-TIME DEVELOPMENT OVERVIEW
+
+Headline:
+
+BUILD IT ONCE. OWN YOUR WEBSITE.
+
+Supporting copy:
+
+For businesses that prefer a project-based investment in website design and development.
+
+Create a premium pricing overview.
+
+Use these exact prices:
+
+| Package | Sri Lanka | International |
+|---|---:|---:|
+| Starter Website | LKR 45,000–65,000 | USD 299–449 |
+| Professional Website | LKR 85,000–150,000 | USD 599–999 |
+| E-Commerce Website | LKR 175,000–350,000 | USD 1,499–2,999 |
+| Custom Web Application | LKR 350,000+ | USD 3,000+ |
+
+### Art direction
+
+Use four distinct package blocks in a professionally designed editorial composition.
+
+Make the difference between the development options immediately understandable.
+
+Do not use standard SaaS pricing cards.
+
+---
+
+## PAGE 04 — STARTER WEBSITE
+
+Package:
+
+STARTER WEBSITE
+
+Sri Lanka:
+
+LKR 45,000–65,000
+
+International:
+
+USD 299–449
+
+Best for:
+
+Freelancers, small businesses and startups that need a professional online presence.
+
+Included features:
+
+- Up to 5 pages.
+- Responsive design.
+- Contact form.
+- WhatsApp integration.
+- Google Maps.
+- Social media links.
+- Basic SEO.
+- Deployment assistance.
+
+### Art direction
+
+Create a clean, approachable website-development advertising poster.
+
+Use an elegant website-browser composition.
+
+Use a large package number and prominent price treatment.
+
+---
+
+## PAGE 05 — PROFESSIONAL WEBSITE
+
+Package:
+
+PROFESSIONAL WEBSITE
+
+Sri Lanka:
+
+LKR 85,000–150,000
+
+International:
+
+USD 599–999
+
+Best for:
+
+Established businesses and service providers that require a more customised digital presence.
+
+Included features:
+
+- Up to 10 pages.
+- Custom UI/UX.
+- CMS integration.
+- Blog or news section.
+- Lead generation forms.
+- SEO optimisation.
+- Analytics integration.
+- Performance optimisation.
+
+### Art direction
+
+Create a sophisticated corporate website poster.
+
+Use a premium desktop and mobile interface-inspired visual composition.
+
+Communicate professionalism, flexibility and custom design.
+
+---
+
+## PAGE 06 — E-COMMERCE WEBSITE
+
+Package:
+
+E-COMMERCE WEBSITE
+
+Sri Lanka:
+
+LKR 175,000–350,000
+
+International:
+
+USD 1,499–2,999
+
+Best for:
+
+Retailers, product-based businesses and companies looking to sell online.
+
+Included features:
+
+- Up to 50 initial products.
+- Product catalogue.
+- Shopping cart and checkout.
+- Customer accounts.
+- Order management.
+- One payment gateway.
+- Admin dashboard.
+- Inventory tracking.
+
+### Art direction
+
+Make this one of the most visually attractive package posters.
+
+Create an original e-commerce visual concept with product grids, shopping interface elements and checkout-inspired graphics.
+
+Use premium geometric artwork.
+
+Do not use generic shopping cart icon collections as the main artwork.
+
+---
+
+## PAGE 07 — CUSTOM WEB APPLICATION
+
+Package:
+
+CUSTOM WEB APPLICATION
+
+Sri Lanka:
+
+LKR 350,000+
+
+International:
+
+USD 3,000+
+
+Best for:
+
+Businesses requiring custom digital systems, specialised workflows and business-specific applications.
+
+Possible features:
+
+- Custom workflows.
+- User authentication.
+- Role-based access.
+- Database integration.
+- Custom dashboards.
+- API integrations.
+- Reporting and analytics.
+
+Important:
+
+Custom applications are individually scoped and quoted.
+
+### Art direction
+
+Create an executive-level technology poster.
+
+Use abstract application interfaces, database-inspired structures and sophisticated geometric compositions.
+
+Communicate flexibility, technical capability and custom development.
+
+---
+
+# PART 08 — WEBSITE SUBSCRIPTION PLANS
+
+## PAGE 08 — SUBSCRIPTION INTRODUCTION
+
+Headline:
+
+YOUR WEBSITE. WITHOUT THE LARGE UPFRONT COST.
+
+Supporting copy:
+
+Launch your professional website through a predictable monthly subscription.
+
+GenVibe manages the technical side while you focus on your business.
+
+Highlight:
+
+- Predictable monthly payments.
+- Managed hosting.
+- SSL configuration.
+- Website maintenance.
+- Security updates.
+- Regular backups.
+- Technical support.
+
+Explain:
+
+Each subscription includes an initial setup fee and a monthly subscription according to the selected plan.
+
+### Art direction
+
+Create a premium editorial introduction page.
+
+Use a visual comparison between traditional website development and a managed subscription approach.
+
+---
+
+## PAGE 09 — PLAN A: STARTER
+
+<STARTER SUBSCRIPTION POSTER>
+
+Price:
+
+LKR 3,990 / MONTH
+
+International:
+
+USD 29 / MONTH
+
+Initial setup:
+
+LKR 10,000 / USD 79
+
+Ideal for:
+
+Freelancers, personal brands, small businesses and startups.
+
+Included features:
+
+- Up to 5 website pages.
+- Professional responsive design.
+- Mobile-friendly layout.
+- Contact form.
+- WhatsApp integration.
+- Social media links.
+- Basic SEO configuration.
+- SSL certificate.
+- Managed hosting.
+- Monthly backups.
+- Security updates.
+- Basic technical support.
+- 30 minutes of minor content updates monthly.
+
+### Art direction
+
+Create a minimalist and attractive subscription advertising poster.
+
+The monthly price must be the main visual focal point.
+
+Use a simple, elegant website preview composition.
+
+Communicate affordability without making the service look cheap.
+
+---
+
+## PAGE 10 — PLAN B: BUSINESS
+
+<BUSINESS SUBSCRIPTION POSTER>
+
+Price:
+
+LKR 6,990 / MONTH
+
+International:
+
+USD 49 / MONTH
+
+Initial setup:
+
+LKR 20,000 / USD 149
+
+Ideal for:
+
+Established businesses, service providers and growing companies.
+
+Included features:
+
+- Everything in Starter, plus:
+- Up to 10 pages.
+- Premium custom design.
+- Blog or news section.
+- CMS integration.
+- Enquiry management forms.
+- Google Analytics integration.
+- Search Console setup.
+- Performance monitoring.
+- More frequent backup monitoring.
+- 1 hour of minor content updates monthly.
+- Priority support.
+
+### Art direction
+
+Create a premium business-focused advertising poster.
+
+Use layered website interface visuals and sophisticated typography.
+
+Clearly communicate the additional value over Starter.
+
+---
+
+## PAGE 11 — PLAN C: ONLINE STORE
+
+<ONLINE STORE SUBSCRIPTION POSTER>
+
+Price:
+
+LKR 14,990 / MONTH
+
+International:
+
+USD 99 / MONTH
+
+Initial setup:
+
+LKR 45,000 / USD 299
+
+Ideal for:
+
+Retailers, small shops and businesses selling products online.
+
+Included features:
+
+- Everything in Business, plus:
+- E-commerce storefront.
+- Up to 50 initial products.
+- Product categories.
+- Shopping cart.
+- Checkout.
+- Customer accounts.
+- Order management.
+- One payment gateway integration.
+- Basic inventory management.
+- Store administration.
+- Order notifications.
+- 2 hours of minor content updates monthly.
+
+Important:
+
+Additional products, payment gateways, shipping integrations and complex features are quoted separately.
+
+### Art direction
+
+Create an exceptional e-commerce subscription poster.
+
+Use a premium online-store interface composition.
+
+Include visually attractive product grids and checkout-inspired graphics.
+
+The price must be prominent and easy to understand.
+
+---
+
+# PART 09 — SUBSCRIPTION COMPARISON
+
+## PAGE 12 — COMPARE YOUR WEBSITE PLANS
+
+Create a professional comparison page.
+
+Use the exact information below.
+
+| Feature | Starter | Business | Online Store |
+|---|---|---|---|
+| Pages | 5 | 10 | 10 |
+| Responsive design | Yes | Yes | Yes |
+| Hosting | Included | Included | Included |
+| SSL | Included | Included | Included |
+| Domain connection | Yes | Yes | Yes |
+| CMS | No | Yes | Yes |
+| Blog | No | Yes | Yes |
+| E-commerce | No | No | Yes |
+| Analytics | Basic | Yes | Yes |
+| Backups | Monthly | Enhanced | Enhanced |
+| Security updates | Yes | Yes | Yes |
+| Content updates | 30 min | 1 hour | 2 hours |
+| Support | Basic | Priority | Priority |
+
+Important:
+
+All content-update allowances are monthly and do not roll over.
+
+### Art direction
+
+Use a professional editorial comparison table.
+
+Highlight the differences clearly.
+
+Use green indicators for included features and neutral indicators for unavailable features.
+
+Do not make text too small.
+
+---
+
+# PART 10 — ADDITIONAL DEVELOPMENT SERVICES
+
+## PAGE 13 — EXTEND YOUR WEBSITE
+
+Headline:
+
+MORE POSSIBILITIES. MORE FUNCTIONALITY.
+
+Introduction:
+
+Expand your website with additional features, integrations and specialised development services.
+
+Use this exact pricing table.
+
+| Service | Sri Lanka | International |
+|---|---:|---:|
+| Landing page | LKR 25,000+ | USD 149+ |
+| Portfolio website | LKR 45,000+ | USD 299+ |
+| Website redesign | LKR 35,000+ | USD 249+ |
+| Additional page | LKR 5,000+ | USD 35+ |
+| SEO setup | LKR 15,000+ | USD 99+ |
+| Speed optimisation | LKR 15,000+ | USD 99+ |
+| Booking system | LKR 25,000+ | USD 199+ |
+| Additional language | LKR 15,000+ | USD 99+ |
+| CRM integration | LKR 20,000+ | USD 149+ |
+| Custom dashboard | LKR 40,000+ | USD 299+ |
+| AI integration | Custom quote | Custom quote |
+
+### Art direction
+
+Create a sophisticated technical services catalogue page.
+
+Use clearly separated service categories.
+
+Use professional typography and elegant pricing tables.
+
+Do not compress the content.
+
+---
+
+# PART 11 — ADDITIONAL SUBSCRIPTION SERVICES
+
+## PAGE 14 — OPTIONAL SUBSCRIPTION ADD-ONS
+
+Headline:
+
+ADDITIONAL SUPPORT WHEN YOUR BUSINESS NEEDS IT.
+
+Introduction:
+
+Extend your selected website subscription with optional technical and management services.
+
+Use these exact prices:
+
+| Service | Monthly price |
+|---|---:|
+| Additional content update allowance | From LKR 2,000 |
+| Enhanced backup retention | From LKR 1,500 |
+| Advanced monitoring | From LKR 2,500 |
+| Additional support hours | From LKR 2,500/hour |
+| Managed business email | Provider pricing + management fee |
+| Advanced SEO management | Custom monthly quote |
+| Social media management | Custom monthly quote |
+
+Important:
+
+Third-party service subscriptions are billed separately.
+
+### Art direction
+
+Create a refined supplementary service poster.
+
+Use separate visual groupings for technical support, website management and marketing services.
+
+---
+
+# PART 12 — WHAT IS NOT INCLUDED?
+
+## PAGE 15 — UNDERSTANDING YOUR PACKAGE
+
+Headline:
+
+CLEAR SCOPE. NO UNEXPECTED SURPRISES.
+
+Introduction:
+
+Unless explicitly specified in the selected plan, the following services and expenses are not included.
+
+- Domain registration and annual renewal.
+- Premium hosting upgrades.
+- Paid themes and plugins.
+- Premium stock photography.
+- Professional copywriting.
+- Translation services.
+- Payment gateway transaction charges.
+- Payment gateway provider fees.
+- SMS charges.
+- Third-party API fees.
+- Bulk product data entry.
+- Paid advertising.
+- Advanced SEO campaigns.
+- Major feature development.
+- Custom software integrations.
+- Additional development beyond agreed allowances.
+
+Important:
+
+Any additional work requires approval before implementation.
+
+### Art direction
+
+Use a clear editorial document layout.
+
+Organise exclusions into visually distinct categories.
+
+Keep the page readable and professional.
+
+---
+
+# PART 13 — PROJECT DEVELOPMENT PROCESS
+
+## PAGE 16 — FROM IDEA TO LAUNCH
+
+Headline:
+
+YOUR WEBSITE JOURNEY. CLEARLY DEFINED.
+
+Show the following eight stages:
+
+01 — DISCOVERY
+
+Understand the business and its requirements.
+
+02 — PROPOSAL
+
+Recommend a suitable package.
+
+03 — ONBOARDING
+
+Collect business details, content and assets.
+
+04 — DESIGN
+
+Prepare the approved website design.
+
+05 — DEVELOPMENT
+
+Implement the website and features.
+
+06 — TESTING
+
+Validate functionality and responsiveness.
+
+07 — LAUNCH
+
+Deploy the production website.
+
+08 — ONGOING SERVICE
+
+Provide hosting, maintenance and support according to the selected plan.
+
+### Art direction
+
+Create an elegant visual process timeline.
+
+Use connected geometric structures and large stage numbers.
+
+Avoid a basic vertical checklist.
+
+---
+
+# PART 14 — COMMERCIAL TERMS & CONDITIONS
+
+## PAGE 17 — ONE-TIME DEVELOPMENT PAYMENT TERMS
+
+Headline:
+
+PROJECT PAYMENT STRUCTURE.
+
+Use this exact payment breakdown.
+
+| Milestone | Payment |
+|---|---:|
+| Project confirmation | 50% |
+| Development completion | 40% |
+| Final approval and handover | 10% |
+
+Additional condition:
+
+Custom projects may use milestone-based payment schedules.
+
+### Art direction
+
+Use a professional financial editorial layout.
+
+Make the three payment milestones visually clear.
+
+---
+
+## PAGE 18 — WEBSITE SUBSCRIPTION TERMS
+
+Headline:
+
+IMPORTANT SUBSCRIPTION CONDITIONS.
+
+### What's included?
+
+- Website hosting on the agreed infrastructure.
+- SSL configuration.
+- Technical maintenance.
+- Security and dependency updates where applicable.
+- Website backups.
+- Basic uptime and health monitoring.
+- Technical support.
+- The content-update allowance of the selected plan.
+
+### Subscription duration
+
+- Minimum subscription: 12 months.
+- Monthly billing after initial setup.
+- Annual payment options may be available.
+- Subscription renewal is subject to the agreed terms.
+
+### Ownership and cancellation
+
+The subscription is a managed website service, not an outright website purchase.
+
+- The customer retains ownership of their domain and supplied business content.
+- GenVibe manages the website and underlying service infrastructure during the subscription.
+- Source-code and full website transfer are not automatically included in subscription plans.
+- Customers can request a separately priced ownership buyout and migration.
+- On cancellation, hosting and managed services end according to the contract.
+- Reasonable export of customer-owned content and data will be provided in an agreed format, subject to applicable technical and contractual limitations.
+
+### Art direction
+
+Create a clean legal/editorial publication layout.
+
+Separate the sections clearly.
+
+Use numbered sections, elegant typography and sufficient whitespace.
+
+Do not make the page look like a dense legal contract.
+
+---
+
+## PAGE 19 — SUBSCRIPTION PAYMENT TERMS
+
+Headline:
+
+SIMPLE AND TRANSPARENT BILLING.
+
+Include:
+
+- Initial setup fee is payable before development begins.
+- Monthly subscription begins according to the agreed billing schedule.
+- Minimum subscription commitment is 12 months.
+- Annual payment discounts may be offered.
+- Late payments may result in temporary service suspension following notice.
+- Hosting, domain and third-party charges are governed by the selected plan and agreement.
+- Additional work is invoiced separately.
+
+### Art direction
+
+Use an organised commercial document design.
+
+Highlight the initial setup and monthly billing distinction.
+
+---
+
+# PART 15 — FREQUENTLY ASKED QUESTIONS
+
+## PAGE 20 — QUESTIONS BEFORE YOU START
+
+Present the following questions and answers.
+
+**Do I need to pay the full website development cost upfront?**
+
+No. Choose a subscription plan and pay a smaller setup fee followed by monthly payments.
+
+**Does the subscription include hosting?**
+
+Yes. Standard hosting, SSL and technical maintenance are included within the agreed usage limits.
+
+**Do I own the website?**
+
+Subscription plans provide access to a managed website service. Full source-code ownership and transfer are available through a separate purchase arrangement.
+
+**Can I upgrade my plan?**
+
+Yes. You can request an upgrade when your business requirements grow. Additional fees may apply.
+
+**Can I cancel my subscription?**
+
+Subscriptions are subject to a minimum 12-month commitment and the agreed cancellation terms.
+
+**Are domain and email services included?**
+
+Domain connection is supported, but domain registration and business email subscriptions are separate unless explicitly stated otherwise.
+
+**Can I request new features?**
+
+Yes. Custom functionality is assessed and quoted separately.
+
+### Art direction
+
+Create a premium FAQ editorial spread.
+
+Use an elegant question-and-answer layout.
+
+Make each answer easy to locate.
+
+---
+
+# PART 16 — WHICH WEBSITE SOLUTION IS RIGHT FOR YOU?
+
+## PAGE 21 — FIND YOUR RIGHT SOLUTION
+
+Create an interactive recommendation page.
+
+Use these exact recommendations.
+
+"I need a simple professional website."
+
+Recommended:
+
+STARTER WEBSITE
+
+"I need a customised business website."
+
+Recommended:
+
+PROFESSIONAL WEBSITE
+
+"I want to sell products online."
+
+Recommended:
+
+E-COMMERCE WEBSITE
+
+"I need a specialised business application."
+
+Recommended:
+
+CUSTOM WEB APPLICATION
+
+"I want a website without a large upfront development cost."
+
+Recommended:
+
+WEBSITE SUBSCRIPTION
+
+"I need a managed website with basic features."
+
+Recommended:
+
+STARTER SUBSCRIPTION
+
+"I need a professional website with CMS and analytics."
+
+Recommended:
+
+BUSINESS SUBSCRIPTION
+
+"I want to launch an online store with managed support."
+
+Recommended:
+
+ONLINE STORE SUBSCRIPTION
+
+### Interaction
+
+Allow visitors to select their business requirement.
+
+Display the relevant recommended package.
+
+Provide a link or navigation action to the corresponding package page.
+
+Keep the interaction simple and elegant.
+
+---
+
+# PART 17 — FINAL BACK COVER
+
+## PAGE 22 — LET'S BUILD YOUR ONLINE PRESENCE
+
+Main headline:
+
+YOUR NEXT DIGITAL OPPORTUNITY STARTS HERE.
+
+Supporting copy:
+
+Whether you need a professional business website, a fully functional online store or a custom digital application, GenVibe Solutions can help you find the right solution.
+
+Company:
+
+GENVIBE SOLUTIONS
+
+Website:
+
+www.genvibesolutions.com
+
+Brand line:
+
+BUILD. OPERATE. GROW.
+
+Service categories:
+
+Website Design | Web Development | E-Commerce | Custom Applications
+
+Include the original uploaded GenVibe Solutions logo.
+
+### Art direction
+
+Create a sophisticated and memorable closing poster.
+
+Use:
+- Premium navy and green composition.
+- Large editorial typography.
+- Minimal geometric artwork.
+- Elegant contact information placement.
+- Generous whitespace.
+
+Make the final page feel like the back cover of a luxury corporate publication.
+
+---
+
+# PART 18 — PAGE THUMBNAILS & NAVIGATION
+
+Create a professional thumbnail navigation panel.
+
+Visitors must be able to jump directly to:
+
+- Cover.
+- Introduction.
+- One-Time Development.
+- Starter Website.
+- Professional Website.
+- E-Commerce Website.
+- Custom Web Application.
+- Subscription Introduction.
+- Starter Subscription.
+- Business Subscription.
+- Online Store Subscription.
+- Subscription Comparison.
+- Additional Development Services.
+- Subscription Add-ons.
+- What's Not Included.
+- Development Process.
+- Commercial Terms.
+- Payment Terms.
+- FAQs.
+- Package Recommendation.
+- Contact.
+
+Use small previews of actual publication pages.
+
+Do not use generic numbered navigation buttons.
+
+---
+
+# PART 19 — TECHNICAL IMPLEMENTATION
+
+Build a fully functional web application.
+
+Preferred technology:
+
+- React.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- Lucide React.
+- StPageFlip or react-pageflip.
+
+Use genuine page-flipping technology.
+
+Create individual HTML/CSS page compositions.
+
+Separate commercial information into structured data.
+
+Maintain independent data structures for:
+
+- Development packages.
+- Development package prices.
+- Subscription plans.
+- Initial setup fees.
+- Monthly subscription prices.
+- Package features.
+- Subscription comparison.
+- Additional services.
+- Optional subscription services.
+- Exclusions.
+- Payment terms.
+- FAQs.
+
+The catalogue must be easy to update when commercial prices or features change.
+
+### Functional requirements
+
+Implement:
+
+- Previous/next navigation.
+- Genuine page-turn animation.
+- Page thumbnails.
+- Fullscreen.
+- Zoom controls.
+- Keyboard navigation.
+- Touchscreen navigation.
+- Responsive page sizing.
+- Page counter.
+- Print stylesheet.
+- PDF export or print-to-PDF functionality.
+- Interactive package recommendation.
+
+Every visible control must work.
+
+Do not create non-functional buttons.
+
+Do not leave placeholder pages.
+
+Do not use lorem ipsum.
+
+---
+
+# PART 20 — SEO & PERFORMANCE
+
+Page title:
+
+Website Design & Development Packages Sri Lanka | GenVibe Solutions
+
+Meta description:
+
+Explore GenVibe Solutions website design, web development, e-commerce and website subscription packages for Sri Lanka and international businesses.
+
+Primary keyword:
+
+Website Design and Development Services Sri Lanka.
+
+Secondary keywords:
+
+- Website Design Sri Lanka.
+- Web Development Company Sri Lanka.
+- Website Development Packages.
+- E-Commerce Website Development Sri Lanka.
+- Business Website Design.
+- Website Subscription Plans.
+- Affordable Website Development Sri Lanka.
+- Custom Web Application Development.
+- Managed Website Services.
+
+Implement:
+
+- Semantic HTML.
+- Descriptive headings.
+- Accessible navigation.
+- Image alt text.
+- Open Graph metadata.
+- Proper page metadata.
+- Optimised images.
+- Fast loading.
+- Responsive layouts.
+- Good contrast.
+
+The actual catalogue content must remain accessible to search engines.
+
+Do not put the entire publication inside a canvas or image-only viewer.
+
+---
+
+# PART 21 — COMMERCIAL ACCURACY AND SOURCE RULES
+
+The uploaded Website Design, Development & Subscription Plans Commercial Service Catalogue (2026–2027) is the single source of truth.
+
+This is extremely important.
+
+Do not invent, modify, silently omit or replace:
+
+- Package names.
+- Package prices.
+- International prices.
+- Initial setup fees.
+- Monthly subscription prices.
+- Package features.
+- Page limits.
+- Content update allowances.
+- Additional service prices.
+- Payment terms.
+- Subscription duration.
+- Ownership conditions.
+- Cancellation conditions.
+- Exclusions.
+- Project development process.
+- FAQ answers.
+
+Preserve all commercial information accurately.
+
+If more space is required, create additional pages.
+
+Do not reduce text to unreadable sizes.
+
+Do not create additional discounts or promotional offers.
+
+Do not make unsupported claims about guaranteed website performance, sales, traffic or business growth.
+
+All prices are proposed introductory rates, subject to final approval, scope, infrastructure limits and a signed service agreement. Applicable taxes and third-party fees are additional where relevant.
+
+---
+
+# PART 22 — FINAL QUALITY CONTROL
+
+Before completing the project, verify every requirement.
+
+### Brand quality
+- Correct original GenVibe logo.
+- Correct official brand colours.
+- Premium light theme.
+- Consistent identity.
+- No unrelated colours.
+
+### Design quality
+- Unique front cover.
+- Different layouts across pages.
+- Individual package posters.
+- Strong typography.
+- Professional pricing layouts.
+- High-quality website interface visuals.
+- No repetitive templates.
+- No generic pricing cards.
+
+### Publication quality
+- Realistic 3D page flipping.
+- Correct page sequence.
+- Working navigation.
+- Working thumbnails.
+- Fullscreen.
+- Mobile responsiveness.
+- Readable pricing.
+- Correct page numbering.
+
+### Commercial accuracy
+- All four one-time development packages.
+- All three subscription plans.
+- All initial setup fees.
+- Correct international pricing.
+- Complete comparison table.
+- All additional development services.
+- All subscription add-ons.
+- All exclusions.
+- Project development process.
+- One-time payment terms.
+- Subscription terms.
+- FAQs.
+- Correct brand and contact information.
+
+### Final testing
+Test the actual application at desktop and mobile screen sizes.
+
+Check all navigation controls.
+
+Check the page-turn experience.
+
+Check every price and deliverable against the uploaded source document.
+
+Fix all layout, responsiveness and functional issues before presenting the final application.
+
+---
+
+# FINAL CREATIVE INSTRUCTION
+
+I do not want an ordinary website.
+
+I do not want ordinary pricing cards.
+
+I do not want a simple PDF viewer.
+
+I want a professionally designed, premium corporate digital publication with realistic physical page-turning interaction.
+
+The cover must impress prospective clients.
+
+The development packages must communicate technical capability.
+
+The subscription posters must communicate affordability and ongoing value.
+
+The comparison pages must make decisions easy.
+
+The terms and conditions must be transparent.
+
+The complete publication must feel like a professionally art-directed GenVibe Solutions commercial catalogue.
+
+**DESIGN STANDARD:** International senior graphic designer / premium editorial art director.
+
+**PUBLICATION STYLE:** Luxury corporate technology catalogue.
+
+**INTERACTION:** Realistic 3D physical page flipping.
+
+**FORMAT:** A4 portrait digital publication.
+
+**THEME:** Premium light theme.
+
+**BRAND COLOURS:** Navy, vibrant green, light green and white.
+
+**PRIMARY PURPOSE:** Website Design, Development & Subscription Plans.
+
+**SOURCE:** Uploaded commercial catalogue and original GenVibe Solutions logo.
+
+**FINAL RESULT:** A complete, responsive, fully functional interactive digital flipbook that GenVibe Solutions can confidently present to prospective clients.
+
+Do not stop after creating the cover or a few sample pages.
+
+Complete the entire publication, implement all interactions, verify every page and deliver the working application.
