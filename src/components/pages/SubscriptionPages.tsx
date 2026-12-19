@@ -2,6 +2,7 @@ import React from 'react';
 import { Check, Minus } from 'lucide-react';
 import {
   COMPARISON_NOTE,
+  CUSTOM_APP_QUOTE_NOTE,
   SUBSCRIPTION_COMPARISON,
   SUBSCRIPTION_PLANS,
 } from '../../data/catalogue';
@@ -137,9 +138,9 @@ export const Page09StarterSubscription: React.FC = () => {
   const plan = SUBSCRIPTION_PLANS[0];
   return (
     <PageCanvas pageNumber={9} sectionLabel="PLAN A · STARTER" className="bg-white">
-      <div className="px-10 py-6 h-full flex flex-col justify-between">
+      <div className="px-10 py-5 h-full flex flex-col justify-between">
         {/* Header */}
-        <div className="flex items-end justify-between border-b border-[#092653]/12 pb-3.5">
+        <div className="flex items-end justify-between border-b border-[#092653]/12 pb-3">
           <div>
             <p className="font-mono text-[10px] font-semibold tracking-[0.22em] uppercase text-[#356D00]">
               {plan.planCode} · Website Subscription
@@ -154,7 +155,7 @@ export const Page09StarterSubscription: React.FC = () => {
         </div>
 
         {/* Hero Monthly Price Focal Point */}
-        <div className="py-5 px-6 bg-[#F7F9F5] border border-[#092653]/12 flex items-center justify-between gap-4 my-2">
+        <div className="py-4 px-6 bg-[#F7F9F5] border border-[#092653]/12 flex items-center justify-between gap-4 my-1.5">
           <div>
             <p className="font-mono text-[9.5px] font-semibold tracking-[0.18em] uppercase text-[#356D00]">
               Monthly Subscription
@@ -176,7 +177,7 @@ export const Page09StarterSubscription: React.FC = () => {
               {plan.monthlyUsd}
               <span className="text-[11px] font-mono text-[#5A6B82] font-normal"> / MO</span>
             </p>
-            <p className="mt-2 font-mono text-[10px] text-[#092653] font-semibold">
+            <p className="mt-1.5 font-mono text-[10px] text-[#092653] font-semibold">
               Setup: {plan.setupLkr} / {plan.setupUsd}
             </p>
           </div>
@@ -186,21 +187,21 @@ export const Page09StarterSubscription: React.FC = () => {
         <StudioPhoto
           src={SUB_STARTER_PHOTO}
           alt="Sunlit stone desk with coffee cup, olive sprig, and laptop showing a clean minimalist business website"
-          className="h-[158px] w-full border border-[#092653]/10"
+          className="h-[140px] w-full border border-[#092653]/10"
           imgClassName="object-[center_48%]"
         />
 
         {/* Included features (13 exact items) */}
-        <div className="mt-3 pt-3 border-t border-[#092653]/12">
-          <p className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-[#092653] mb-2.5">
+        <div className="mt-2 pt-2.5 border-t border-[#092653]/12">
+          <p className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-[#092653] mb-2">
             Included features
           </p>
           <ul className="grid grid-cols-2 gap-x-5 gap-y-1.5">
             {plan.features.map((feat) => (
               <li
                 key={feat}
-                className={`flex items-start gap-2 text-[12px] leading-[1.38] text-[#334155] ${
-                  feat.includes('30 minutes') ? 'col-span-2 font-semibold text-[#092653] pt-1 border-t border-[#092653]/10 mt-1' : ''
+                className={`flex items-start gap-2 text-[11.8px] leading-[1.35] text-[#334155] ${
+                  feat.includes('30 minutes') ? 'col-span-2 font-semibold text-[#092653] pt-1 border-t border-[#092653]/10 mt-0.5' : ''
                 }`}
               >
                 <Check className="w-3.5 h-3.5 text-[#62C900] shrink-0 mt-0.5 stroke-[2.7]" />
@@ -208,6 +209,16 @@ export const Page09StarterSubscription: React.FC = () => {
               </li>
             ))}
           </ul>
+        </div>
+
+        {/* Important note */}
+        <div className="mt-2.5 bg-[#F7F9F5] border border-[#092653]/14 px-4.5 py-2.5 flex items-center justify-between gap-4">
+          <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#356D00] shrink-0">
+            Important
+          </span>
+          <p className="text-[11.5px] font-medium text-[#092653] text-right">
+            {CUSTOM_APP_QUOTE_NOTE}
+          </p>
         </div>
       </div>
     </PageCanvas>
@@ -221,9 +232,9 @@ export const Page10BusinessSubscription: React.FC = () => {
   const plan = SUBSCRIPTION_PLANS[1];
   return (
     <PageCanvas pageNumber={10} sectionLabel="PLAN B · BUSINESS" className="bg-[#092653] text-white" darkSurface>
-      <div className="px-10 py-6 h-full flex flex-col justify-between">
+      <div className="px-10 py-5 h-full flex flex-col justify-between">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-white/15 pb-4">
+        <div className="flex items-start justify-between gap-4 border-b border-white/15 pb-3.5">
           <div>
             <p className="font-mono text-[10px] font-semibold tracking-[0.22em] uppercase text-[#8BD93B]">
               {plan.planCode} · Growth &amp; CMS
@@ -231,7 +242,7 @@ export const Page10BusinessSubscription: React.FC = () => {
             <h2 className="mt-1 font-display text-[38px] font-extrabold leading-none tracking-[-0.03em] text-white">
               {plan.name}
             </h2>
-            <p className="mt-2 text-[12.5px] text-white/75">{plan.idealFor}</p>
+            <p className="mt-1.5 text-[12.5px] text-white/75">{plan.idealFor}</p>
           </div>
           <div className="bg-[#62C900] text-[#092653] px-4 py-2 text-center shrink-0">
             <p className="font-mono text-[8.5px] font-bold uppercase tracking-[0.16em]">
@@ -245,7 +256,7 @@ export const Page10BusinessSubscription: React.FC = () => {
         </div>
 
         {/* Hero Monthly Price */}
-        <div className="flex items-end justify-between py-2">
+        <div className="flex items-end justify-between py-1.5">
           <div>
             <p className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-[#8BD93B]">
               Monthly Subscription
@@ -272,24 +283,32 @@ export const Page10BusinessSubscription: React.FC = () => {
         <StudioPhoto
           src={SUB_BUSINESS_PHOTO}
           alt="Executive dark navy desk with laptop displaying growth charts and a clean business dashboard"
-          className="h-[156px] w-full border border-white/15"
+          className="h-[138px] w-full border border-white/15"
           imgClassName="object-[center_48%]"
           darkSurface
         />
 
         {/* Features List */}
-        <div className="mt-2 pt-3 border-t border-white/15">
-          <p className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-[#8BD93B] mb-2.5">
+        <div className="mt-2 pt-2.5 border-t border-white/15">
+          <p className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-[#8BD93B] mb-2">
             {plan.inheritsFrom}
           </p>
-          <ul className="grid grid-cols-2 gap-x-5 gap-y-2">
+          <ul className="grid grid-cols-2 gap-x-5 gap-y-1.5">
             {plan.features.map((feat) => (
-              <li key={feat} className="flex items-start gap-2 text-[12px] leading-[1.35] text-white/90">
+              <li key={feat} className="flex items-start gap-2 text-[11.8px] leading-[1.35] text-white/90">
                 <Check className="w-3.5 h-3.5 text-[#8BD93B] shrink-0 mt-0.5 stroke-[2.6]" />
                 <span>{feat}</span>
               </li>
             ))}
           </ul>
+        </div>
+
+        {/* Important note */}
+        <div className="mt-2.5 bg-[#142D4E] border border-[#8BD93B]/35 px-4.5 py-2.5 flex items-center justify-between gap-4">
+          <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#8BD93B] shrink-0">
+            Important
+          </span>
+          <p className="text-[11.5px] text-white/95 text-right">{CUSTOM_APP_QUOTE_NOTE}</p>
         </div>
       </div>
     </PageCanvas>
@@ -303,9 +322,9 @@ export const Page11OnlineStoreSubscription: React.FC = () => {
   const plan = SUBSCRIPTION_PLANS[2];
   return (
     <PageCanvas pageNumber={11} sectionLabel="PLAN C · ONLINE STORE" className="bg-[#F7F9F5]">
-      <div className="px-10 py-6 h-full flex flex-col justify-between">
+      <div className="px-10 py-5 h-full flex flex-col justify-between">
         {/* Top Green Accent Poster Header */}
-        <div className="bg-[#092653] text-white p-6 flex items-end justify-between gap-4 border-b-4 border-[#62C900]">
+        <div className="bg-[#092653] text-white p-5 flex items-end justify-between gap-4 border-b-4 border-[#62C900]">
           <div>
             <p className="font-mono text-[10px] font-semibold tracking-[0.22em] uppercase text-[#8BD93B]">
               {plan.planCode} · Managed E-Commerce
@@ -332,18 +351,18 @@ export const Page11OnlineStoreSubscription: React.FC = () => {
         <StudioPhoto
           src={SUB_STORE_PHOTO}
           alt="Minimalist fulfillment desk with matte white and navy retail boxes, tablet, and smartphone showing order analytics"
-          className="my-2 h-[156px] w-full border border-[#092653]/12"
+          className="my-1.5 h-[142px] w-full border border-[#092653]/12"
           imgClassName="object-[center_52%]"
         />
 
         {/* Included Features */}
-        <div className="bg-white border border-[#092653]/12 p-5">
-          <p className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-[#356D00] mb-3">
+        <div className="bg-white border border-[#092653]/12 p-4.5">
+          <p className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-[#356D00] mb-2.5">
             {plan.inheritsFrom}
           </p>
-          <ul className="grid grid-cols-2 gap-x-5 gap-y-2">
+          <ul className="grid grid-cols-2 gap-x-5 gap-y-1.5">
             {plan.features.map((feat) => (
-              <li key={feat} className="flex items-start gap-2 text-[12px] leading-[1.35] text-[#142D4E]">
+              <li key={feat} className="flex items-start gap-2 text-[11.8px] leading-[1.34] text-[#142D4E]">
                 <span className="w-1.5 h-1.5 bg-[#62C900] mt-1.5 shrink-0" />
                 <span>{feat}</span>
               </li>
@@ -351,14 +370,15 @@ export const Page11OnlineStoreSubscription: React.FC = () => {
           </ul>
         </div>
 
-        {/* Important note */}
-        <div className="border-t-2 border-[#092653] pt-3 flex items-start justify-between gap-4">
+        {/* Important notes */}
+        <div className="border-t-2 border-[#092653] pt-2.5 flex items-start justify-between gap-4">
           <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#356D00] shrink-0 pt-0.5">
             Important
           </span>
-          <p className="text-[11.5px] leading-[1.48] text-[#475569] text-right">
-            {plan.importantNote}
-          </p>
+          <div className="text-[11.2px] leading-[1.42] text-[#475569] text-right space-y-0.5">
+            <p>{plan.importantNote}</p>
+            <p className="font-semibold text-[#092653]">{CUSTOM_APP_QUOTE_NOTE}</p>
+          </div>
         </div>
       </div>
     </PageCanvas>

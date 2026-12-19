@@ -44,6 +44,9 @@ export interface DevelopmentPackage {
   importantNote?: string;
 }
 
+export const CUSTOM_APP_QUOTE_NOTE =
+  'Custom applications are individually scoped and quoted.';
+
 export const DEVELOPMENT_PACKAGES: DevelopmentPackage[] = [
   {
     id: 'starter',
@@ -51,8 +54,8 @@ export const DEVELOPMENT_PACKAGES: DevelopmentPackage[] = [
     pageNumber: 4,
     name: 'STARTER WEBSITE',
     shortName: 'Starter',
-    sriLankaPrice: 'From LKR 45,000',
-    internationalPrice: 'From USD 299',
+    sriLankaPrice: 'LKR 45,000–65,000',
+    internationalPrice: 'USD 299–449',
     bestFor:
       'Freelancers, small businesses and startups that need a professional online presence.',
     featuresLabel: 'Included features',
@@ -73,8 +76,8 @@ export const DEVELOPMENT_PACKAGES: DevelopmentPackage[] = [
     pageNumber: 5,
     name: 'PROFESSIONAL WEBSITE',
     shortName: 'Professional',
-    sriLankaPrice: 'From LKR 85,000',
-    internationalPrice: 'From USD 599',
+    sriLankaPrice: 'LKR 85,000–150,000',
+    internationalPrice: 'USD 599–999',
     bestFor:
       'Established businesses and service providers that require a more customised digital presence.',
     featuresLabel: 'Included features',
@@ -95,8 +98,8 @@ export const DEVELOPMENT_PACKAGES: DevelopmentPackage[] = [
     pageNumber: 6,
     name: 'E-COMMERCE WEBSITE',
     shortName: 'E-Commerce',
-    sriLankaPrice: 'From LKR 175,000',
-    internationalPrice: 'From USD 1,499',
+    sriLankaPrice: 'LKR 175,000–350,000',
+    internationalPrice: 'USD 1,499–2,999',
     bestFor:
       'Retailers, product-based businesses and companies looking to sell online.',
     featuresLabel: 'Included features',
