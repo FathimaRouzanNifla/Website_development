@@ -27,29 +27,61 @@ export const FlipbookViewer = forwardRef<FlipbookHandle, FlipbookViewerProps>(
     const onPageChangeRef = useRef(onPageChange);
     onPageChangeRef.current = onPageChange;
 
-    useImperativeHandle(ref, () => ({
-      flipNext: () => {
-        pageFlipRef.current?.flipNext('bottom');
-      },
-      flipPrev: () => {
-        pageFlipRef.current?.flipPrev('bottom');
-      },
-      turnToPage: (pageNumber: number) => {
-        const idx = Math.max(0, Math.min(TOTAL_PAGES - 1, pageNumber - 1));
-        pageFlipRef.current?.turnToPage(idx);
-      },
-      flipToPage: (pageNumber: number) => {
-        const idx = Math.max(0, Math.min(TOTAL_PAGES - 1, pageNumber - 1));
+    useImperativeHandle(ref, () => {
+      const flipBackward = () => {
         const pf = pageFlipRef.current;
         if (!pf) return;
         const current = pf.getCurrentPageIndex();
-        if (Math.abs(idx - current) <= 2) {
-          pf.flip(idx, 'bottom');
-        } else {
-          pf.turnToPage(idx);
+        if (current <= 0) return;
+
+        // StPageFlip bug workaround: in portrait mode boundsRect.left is -pageWidth,
+        // but flipPrev() hardcodes x: 10 so convertToBook() lands near pageWidth + 10
+        // and fails isPointOnCorners() when disableFlipByClick is enabled.
+        if (pf.getOrientation() === 'portrait') {
+          const fc = pf.getFlipController();
+          const rect = pf.getBoundsRect();
+          if (fc && rect) {
+            fc.flip({ x: rect.left + 10, y: rect.height - 2 });
+            return;
+          }
+          pf.turnToPrevPage();
+          return;
         }
-      },
-    }));
+
+        pf.flipPrev('bottom');
+      };
+
+      return {
+        flipNext: () => {
+          pageFlipRef.current?.flipNext('bottom');
+        },
+        flipPrev: flipBackward,
+        turnToPage: (pageNumber: number) => {
+          const idx = Math.max(0, Math.min(TOTAL_PAGES - 1, pageNumber - 1));
+          pageFlipRef.current?.turnToPage(idx);
+        },
+        flipToPage: (pageNumber: number) => {
+          const idx = Math.max(0, Math.min(TOTAL_PAGES - 1, pageNumber - 1));
+          const pf = pageFlipRef.current;
+          if (!pf) return;
+          const current = pf.getCurrentPageIndex();
+          if (idx === current) return;
+          if (pf.getOrientation() === 'portrait' && idx < current) {
+            if (idx === current - 1) {
+              flipBackward();
+            } else {
+              pf.turnToPage(idx);
+            }
+            return;
+          }
+          if (Math.abs(idx - current) <= 2) {
+            pf.flip(idx, 'bottom');
+          } else {
+            pf.turnToPage(idx);
+          }
+        },
+      };
+    });
 
     useEffect(() => {
       const container = bookRootRef.current;

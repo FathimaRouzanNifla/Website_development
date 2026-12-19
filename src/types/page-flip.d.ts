@@ -43,6 +43,9 @@ declare module 'page-flip' {
     turnToPrevPage(): void;
     getCurrentPageIndex(): number;
     getPageCount(): number;
+    getOrientation(): 'portrait' | 'landscape';
+    getBoundsRect(): { left: number; top: number; width: number; height: number; pageWidth: number };
+    getFlipController(): { flip: (point: { x: number; y: number }) => void };
     on(eventName: string, callback: (event: PageFlipEvent) => void): PageFlip;
     off(eventName: string): void;
   }
