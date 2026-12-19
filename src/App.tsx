@@ -261,16 +261,16 @@ export default function App() {
         } px-3 sm:px-8 py-3`}
         aria-label={`${BRAND_INFO.name} interactive 3D catalogue flipbook`}
       >
-        {/* Left Floating Turn Arrow (Desktop) */}
+        {/* Left Floating Turn Arrow */}
         <button
           type="button"
           onClick={handlePrev}
           disabled={!canGoPrev}
           aria-label="Previous page"
-          className={`hidden sm:flex absolute left-4 lg:left-7 top-1/2 -translate-y-1/2 z-20 w-12 h-12 items-center justify-center bg-white border border-[#092653]/15 shadow-md transition-all cursor-pointer ${
+          className={`flex absolute left-1 sm:left-4 lg:left-7 top-1/2 -translate-y-1/2 z-20 w-8 h-12 sm:w-12 sm:h-12 items-center justify-center bg-white/95 backdrop-blur-sm border border-[#092653]/18 shadow-md transition-all cursor-pointer ${
             canGoPrev
-              ? 'text-[#092653] hover:bg-[#092653] hover:text-white hover:border-[#092653]'
-              : 'text-[#94A3B8] opacity-40 cursor-not-allowed'
+              ? 'text-[#092653] sm:hover:bg-[#092653] sm:hover:text-white sm:hover:border-[#092653] active:bg-[#092653] active:text-white'
+              : 'text-[#94A3B8] opacity-35 cursor-not-allowed'
           }`}
         >
           <ChevronLeft className="w-5 h-5" />
@@ -300,16 +300,16 @@ export default function App() {
           />
         </div>
 
-        {/* Right Floating Turn Arrow (Desktop) */}
+        {/* Right Floating Turn Arrow */}
         <button
           type="button"
           onClick={handleNext}
           disabled={!canGoNext}
           aria-label="Next page"
-          className={`hidden sm:flex absolute right-4 lg:right-7 top-1/2 -translate-y-1/2 z-20 w-12 h-12 items-center justify-center bg-white border border-[#092653]/15 shadow-md transition-all cursor-pointer ${
+          className={`flex absolute right-1 sm:right-4 lg:right-7 top-1/2 -translate-y-1/2 z-20 w-8 h-12 sm:w-12 sm:h-12 items-center justify-center bg-white/95 backdrop-blur-sm border border-[#092653]/18 shadow-md transition-all cursor-pointer ${
             canGoNext
-              ? 'text-[#092653] hover:bg-[#092653] hover:text-white hover:border-[#092653]'
-              : 'text-[#94A3B8] opacity-40 cursor-not-allowed'
+              ? 'text-[#092653] sm:hover:bg-[#092653] sm:hover:text-white sm:hover:border-[#092653] active:bg-[#092653] active:text-white'
+              : 'text-[#94A3B8] opacity-35 cursor-not-allowed'
           }`}
         >
           <ChevronRight className="w-5 h-5" />
@@ -334,14 +334,14 @@ export default function App() {
           </span>
         </div>
 
-        {/* Center: Page Turner & Counter */}
+        {/* Center: Page Turner & Counter (arrows hidden on phone — side arrows are shown on stage) */}
         <div className="flex items-center gap-1 sm:gap-2">
           <button
             type="button"
             onClick={handlePrev}
             disabled={!canGoPrev}
             aria-label="Turn to previous page"
-            className="w-10 h-10 flex items-center justify-center text-[#092653] hover:bg-[#092653]/8 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="hidden sm:flex w-10 h-10 items-center justify-center text-[#092653] hover:bg-[#092653]/8 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -359,7 +359,7 @@ export default function App() {
             onClick={handleNext}
             disabled={!canGoNext}
             aria-label="Turn to next page"
-            className="w-10 h-10 flex items-center justify-center text-[#092653] hover:bg-[#092653]/8 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="hidden sm:flex w-10 h-10 items-center justify-center text-[#092653] hover:bg-[#092653]/8 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" />
           </button>

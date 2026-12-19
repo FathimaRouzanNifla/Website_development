@@ -26,7 +26,7 @@ export function computeBookDimensions(
   const isPortrait = safeWidth < 900;
 
   if (isPortrait) {
-    const maxW = Math.min(safeWidth - 28, 520);
+    const maxW = Math.min(safeWidth - (safeWidth < 640 ? 58 : 28), 520);
     const maxH = Math.max(safeHeight - 24, 380);
     let width = maxW;
     let height = width / A4_RATIO;
