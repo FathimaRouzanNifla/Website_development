@@ -274,7 +274,7 @@ export interface AdditionalDevService {
 export const ADDITIONAL_DEV_SERVICES: AdditionalDevService[] = [
   { service: 'Landing page', sriLanka: 'LKR 25,000+', international: 'USD 149+', category: 'Web Builds' },
   { service: 'Portfolio website', sriLanka: 'LKR 45,000+', international: 'USD 299+', category: 'Web Builds' },
-  { service: 'Website redesign', sriLanka: 'LKR 35,000+', international: 'USD 249+', category: 'Web Builds' },
+  { service: 'Website redesign', sriLanka: 'Custom quote', international: 'Custom quote', category: 'Web Builds' },
   { service: 'Additional page', sriLanka: 'LKR 5,000+', international: 'USD 35+', category: 'Web Builds' },
   { service: 'SEO setup', sriLanka: 'LKR 15,000+', international: 'USD 99+', category: 'Growth & Performance' },
   { service: 'Speed optimisation', sriLanka: 'LKR 15,000+', international: 'USD 99+', category: 'Growth & Performance' },
@@ -284,6 +284,84 @@ export const ADDITIONAL_DEV_SERVICES: AdditionalDevService[] = [
   { service: 'Custom dashboard', sriLanka: 'LKR 40,000+', international: 'USD 299+', category: 'Systems & Integrations' },
   { service: 'AI integration', sriLanka: 'Custom quote', international: 'Custom quote', category: 'Systems & Integrations' },
 ];
+
+export interface RedesignService {
+  number: string;
+  title: string;
+  description: string;
+}
+
+export const REDESIGN_SERVICES: RedesignService[] = [
+  {
+    number: '01',
+    title: 'Business Website Redesign',
+    description:
+      'Refresh outdated corporate websites with clearer structure, modern visual presentation, mobile responsiveness and stronger enquiry flows.',
+  },
+  {
+    number: '02',
+    title: 'E-Commerce Website Redesign',
+    description:
+      'Improve storefront navigation, product discovery, checkout clarity and mobile purchasing usability to better support online sales.',
+  },
+  {
+    number: '03',
+    title: 'SaaS Platform Redesign',
+    description:
+      'Re-architect multi-page software interfaces, user journeys and design consistency across growing web applications and SaaS products.',
+  },
+  {
+    number: '04',
+    title: 'SaaS Dashboard UI/UX Redesign',
+    description:
+      'Refine complex data views, navigation hierarchies, controls and everyday workflow ergonomics for faster, clearer user interaction.',
+  },
+];
+
+export interface RedesignAuditStep {
+  number: string;
+  title: string;
+  description: string;
+}
+
+export const REDESIGN_AUDIT_STEPS: RedesignAuditStep[] = [
+  {
+    number: '01',
+    title: 'Audit & Review',
+    description:
+      'We first audit and review your existing website or SaaS platform, previous designs, UI/UX, functionality and technical requirements.',
+  },
+  {
+    number: '02',
+    title: 'Requirements Discovery',
+    description:
+      'We align on business goals, usability gaps, priority pages or modules, integrations and performance objectives.',
+  },
+  {
+    number: '03',
+    title: 'Customised Scope & Timeline',
+    description:
+      'After understanding your requirements, we prepare a customised project scope, deliverable list and realistic delivery timeline.',
+  },
+  {
+    number: '04',
+    title: 'Custom Quotation',
+    description:
+      'You receive a tailored project quotation based directly on the audit findings and confirmed project requirements.',
+  },
+];
+
+export const REDESIGN_REVIEW_AREAS: string[] = [
+  'Existing website or SaaS platform',
+  'Previous designs & brand assets',
+  'UI/UX flows & usability gaps',
+  'Current functionality & features',
+  'Technical requirements & stack',
+  'Content structure & scalability',
+];
+
+export const REDESIGN_PRICING_NOTE =
+  'Redesign services have no fixed prices. Pricing depends on the audit findings and project requirements.';
 
 export interface SubscriptionAddon {
   service: string;
@@ -578,7 +656,7 @@ export interface CataloguePageMeta {
   shortTitle: string;
 }
 
-export const TOTAL_PAGES = 22;
+export const TOTAL_PAGES = 24;
 
 export const CATALOGUE_PAGES: CataloguePageMeta[] = [
   { pageNumber: 1, label: 'Cover', section: 'Publication', shortTitle: 'Front Cover' },
@@ -594,13 +672,15 @@ export const CATALOGUE_PAGES: CataloguePageMeta[] = [
   { pageNumber: 11, label: 'Online Store Subscription', section: 'Subscriptions', shortTitle: 'Plan C · LKR 14,990' },
   { pageNumber: 12, label: 'Subscription Comparison', section: 'Subscriptions', shortTitle: 'Feature Matrix' },
   { pageNumber: 13, label: 'Additional Development Services', section: 'Extensions', shortTitle: 'Extend Your Site' },
-  { pageNumber: 14, label: 'Subscription Add-ons', section: 'Extensions', shortTitle: 'Monthly Support' },
-  { pageNumber: 15, label: "What's Not Included", section: 'Scope', shortTitle: 'Clear Boundaries' },
-  { pageNumber: 16, label: 'Development Process', section: 'Process', shortTitle: '8-Stage Journey' },
-  { pageNumber: 17, label: 'Commercial Terms', section: 'Terms', shortTitle: '50 / 40 / 10 Split' },
-  { pageNumber: 18, label: 'Subscription Terms', section: 'Terms', shortTitle: 'Conditions & Ownership' },
-  { pageNumber: 19, label: 'Payment Terms', section: 'Terms', shortTitle: 'Transparent Billing' },
-  { pageNumber: 20, label: 'FAQs', section: 'Guidance', shortTitle: 'Common Questions' },
-  { pageNumber: 21, label: 'Package Recommendation', section: 'Guidance', shortTitle: 'Find Your Solution' },
-  { pageNumber: 22, label: 'Contact', section: 'Back Cover', shortTitle: 'Back Cover' },
+  { pageNumber: 14, label: 'Website & SaaS Redesign', section: 'Redesign', shortTitle: 'Custom Quotation' },
+  { pageNumber: 15, label: 'Redesign Audit & Process', section: 'Redesign', shortTitle: 'Audit First · Scope' },
+  { pageNumber: 16, label: 'Subscription Add-ons', section: 'Add-ons', shortTitle: 'Monthly Support' },
+  { pageNumber: 17, label: "What's Not Included", section: 'Scope', shortTitle: 'Clear Boundaries' },
+  { pageNumber: 18, label: 'Development Process', section: 'Process', shortTitle: '8-Stage Journey' },
+  { pageNumber: 19, label: 'Commercial Terms', section: 'Terms', shortTitle: '50 / 40 / 10 Split' },
+  { pageNumber: 20, label: 'Subscription Terms', section: 'Terms', shortTitle: 'Conditions & Ownership' },
+  { pageNumber: 21, label: 'Payment Terms', section: 'Terms', shortTitle: 'Transparent Billing' },
+  { pageNumber: 22, label: 'FAQs', section: 'Guidance', shortTitle: 'Common Questions' },
+  { pageNumber: 23, label: 'Package Recommendation', section: 'Guidance', shortTitle: 'Find Your Solution' },
+  { pageNumber: 24, label: 'Contact', section: 'Back Cover', shortTitle: 'Back Cover' },
 ];

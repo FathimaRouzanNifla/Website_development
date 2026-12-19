@@ -1,6 +1,6 @@
 import React from 'react';
 import { X, ArrowRight } from 'lucide-react';
-import { BRAND_INFO } from '../../data/catalogue';
+import { BRAND_INFO, TOTAL_PAGES } from '../../data/catalogue';
 import { groupTocSections, padPageNumber } from '../../utils/flipbook';
 
 interface TableOfContentsDrawerProps {
@@ -119,7 +119,7 @@ export const TableOfContentsDrawer: React.FC<TableOfContentsDrawerProps> = ({
 
         <div className="px-6 py-4 border-t border-[#092653]/12 bg-[#F7F9F5] text-[11px] text-[#5A6B82] flex items-center justify-between">
           <span>2026–2027 Edition</span>
-          <span className="font-mono text-[#092653]">22 Pages · A4</span>
+          <span className="font-mono text-[#092653]">{TOTAL_PAGES} Pages · A4</span>
         </div>
       </aside>
     </div>

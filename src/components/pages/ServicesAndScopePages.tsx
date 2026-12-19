@@ -72,8 +72,8 @@ export const Page13AdditionalDevServices: React.FC = () => {
         </div>
 
         <p className="text-[11px] leading-[1.45] text-[#5A6B82] border-t border-[#092653]/15 pt-2.5">
-          Custom quotes are prepared following requirement review. All add-ons integrate with
-          applicable one-time and managed projects.
+          Website &amp; SaaS redesign services have no fixed prices — see custom quotation details
+          on pages 14–15. Custom quotes are prepared following requirement review.
         </p>
       </div>
     </PageCanvas>
@@ -87,7 +87,7 @@ export const Page14SubscriptionAddons: React.FC = () => {
   const categories = ['Technical Support', 'Website Management', 'Marketing Services'] as const;
 
   return (
-    <PageCanvas pageNumber={14} sectionLabel="SUBSCRIPTION ADD-ONS" className="bg-white">
+    <PageCanvas pageNumber={16} sectionLabel="SUBSCRIPTION ADD-ONS" className="bg-white">
       <div className="px-10 py-6 h-full flex flex-col justify-between">
         <div>
           <p className="font-mono text-[10px] font-semibold tracking-[0.22em] uppercase text-[#356D00]">
@@ -171,7 +171,7 @@ export const Page14SubscriptionAddons: React.FC = () => {
  * PAGE 15 — WHAT IS NOT INCLUDED?
  */
 export const Page15Exclusions: React.FC = () => (
-  <PageCanvas pageNumber={15} sectionLabel="SCOPE BOUNDARIES" className="bg-[#F7F9F5]">
+  <PageCanvas pageNumber={17} sectionLabel="SCOPE BOUNDARIES" className="bg-[#F7F9F5]">
     <div className="px-10 py-6 h-full flex flex-col justify-between">
       <div>
         <p className="font-mono text-[10px] font-semibold tracking-[0.22em] uppercase text-[#356D00]">
@@ -231,7 +231,7 @@ export const Page15Exclusions: React.FC = () => (
  * PAGE 16 — FROM IDEA TO LAUNCH (8-STAGE PROCESS)
  */
 export const Page16Process: React.FC = () => (
-  <PageCanvas pageNumber={16} sectionLabel="DEVELOPMENT PROCESS" className="bg-white">
+  <PageCanvas pageNumber={18} sectionLabel="DEVELOPMENT PROCESS" className="bg-white">
     <div className="px-10 py-6 h-full flex flex-col justify-between">
       <div>
         <p className="font-mono text-[10px] font-semibold tracking-[0.22em] uppercase text-[#356D00]">

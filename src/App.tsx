@@ -217,7 +217,7 @@ export default function App() {
           </button>
           <button
             type="button"
-            onClick={() => handleJumpToPage(21)}
+            onClick={() => handleJumpToPage(23)}
             className="hover:text-[#092653] transition-colors whitespace-nowrap shrink-0 cursor-pointer py-1 border-b-2 border-transparent hover:border-[#62C900]"
           >
             Find Plan

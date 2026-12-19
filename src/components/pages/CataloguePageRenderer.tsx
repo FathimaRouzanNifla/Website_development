@@ -24,6 +24,10 @@ import {
   Page16Process,
 } from './ServicesAndScopePages';
 import {
+  Page14RedesignOverview,
+  Page15RedesignProcess,
+} from './RedesignPages';
+import {
   Page17PaymentTerms,
   Page18SubscriptionTerms,
   Page19BillingTerms,
@@ -71,22 +75,26 @@ export const CataloguePageRenderer: React.FC<CataloguePageProps> = ({
     case 13:
       return <Page13AdditionalDevServices />;
     case 14:
-      return <Page14SubscriptionAddons />;
+      return <Page14RedesignOverview />;
     case 15:
-      return <Page15Exclusions />;
+      return <Page15RedesignProcess onNavigate={interactive ? onNavigate : undefined} interactive={interactive} />;
     case 16:
-      return <Page16Process />;
+      return <Page14SubscriptionAddons />;
     case 17:
-      return <Page17PaymentTerms />;
+      return <Page15Exclusions />;
     case 18:
-      return <Page18SubscriptionTerms />;
+      return <Page16Process />;
     case 19:
-      return <Page19BillingTerms />;
+      return <Page17PaymentTerms />;
     case 20:
-      return <Page20Faqs />;
+      return <Page18SubscriptionTerms />;
     case 21:
-      return <Page21FindSolution onNavigate={interactive ? onNavigate : undefined} interactive={interactive} />;
+      return <Page19BillingTerms />;
     case 22:
+      return <Page20Faqs />;
+    case 23:
+      return <Page21FindSolution onNavigate={interactive ? onNavigate : undefined} interactive={interactive} />;
+    case 24:
       return <Page22BackCover />;
     default:
       return <Page01Cover />;

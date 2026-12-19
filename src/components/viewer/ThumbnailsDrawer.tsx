@@ -1,6 +1,6 @@
 import React from 'react';
 import { X } from 'lucide-react';
-import { CATALOGUE_PAGES } from '../../data/catalogue';
+import { CATALOGUE_PAGES, TOTAL_PAGES } from '../../data/catalogue';
 import { padPageNumber } from '../../utils/flipbook';
 import { CataloguePageRenderer } from '../pages/CataloguePageRenderer';
 import { PAGE_HEIGHT, PAGE_WIDTH } from '../pages/PageShell';
@@ -27,7 +27,7 @@ export const ThumbnailsDrawer: React.FC<ThumbnailsDrawerProps> = ({
   if (!open) return null;
 
   const isCurrentSpreadPage = (pageNum: number) => {
-    if (isPortrait || currentPageNumber === 1 || currentPageNumber === 22) {
+    if (isPortrait || currentPageNumber === 1 || currentPageNumber === TOTAL_PAGES) {
       return pageNum === currentPageNumber;
     }
     const left = currentPageNumber % 2 === 0 ? currentPageNumber : currentPageNumber - 1;
@@ -57,7 +57,7 @@ export const ThumbnailsDrawer: React.FC<ThumbnailsDrawerProps> = ({
               Visual Index
             </p>
             <h2 className="font-display text-[18px] font-extrabold text-[#092653]">
-              Page Thumbnails (22 Pages)
+              Page Thumbnails ({TOTAL_PAGES} Pages)
             </h2>
           </div>
           <button

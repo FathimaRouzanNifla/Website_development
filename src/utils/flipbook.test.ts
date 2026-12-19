@@ -9,6 +9,8 @@ import {
   PAYMENT_MILESTONES,
   PROCESS_STAGES,
   RECOMMENDATION_OPTIONS,
+  REDESIGN_AUDIT_STEPS,
+  REDESIGN_SERVICES,
   SUBSCRIPTION_ADDONS,
   SUBSCRIPTION_COMPARISON,
   SUBSCRIPTION_PLANS,
@@ -23,9 +25,9 @@ import {
   groupTocSections,
 } from './flipbook';
 
-test('catalogue page sequence covers 22 consecutive pages', () => {
-  assert.equal(TOTAL_PAGES, 22);
-  assert.equal(CATALOGUE_PAGES.length, 22);
+test('catalogue page sequence covers 24 consecutive pages', () => {
+  assert.equal(TOTAL_PAGES, 24);
+  assert.equal(CATALOGUE_PAGES.length, 24);
   CATALOGUE_PAGES.forEach((p, idx) => {
     assert.equal(p.pageNumber, idx + 1);
   });
@@ -58,6 +60,20 @@ test('subscription plans preserve exact monthly and setup fees', () => {
 test('comparison, services, exclusions, process, milestones, FAQs and recommendations match spec', () => {
   assert.equal(SUBSCRIPTION_COMPARISON.length, 13);
   assert.equal(ADDITIONAL_DEV_SERVICES.length, 11);
+  const redesignRow = ADDITIONAL_DEV_SERVICES.find((s) => s.service === 'Website redesign');
+  assert.equal(redesignRow?.sriLanka, 'Custom quote');
+  assert.equal(redesignRow?.international, 'Custom quote');
+  assert.equal(REDESIGN_SERVICES.length, 4);
+  assert.deepEqual(
+    REDESIGN_SERVICES.map((r) => r.title),
+    [
+      'Business Website Redesign',
+      'E-Commerce Website Redesign',
+      'SaaS Platform Redesign',
+      'SaaS Dashboard UI/UX Redesign',
+    ]
+  );
+  assert.equal(REDESIGN_AUDIT_STEPS.length, 4);
   assert.equal(SUBSCRIPTION_ADDONS.length, 7);
   const totalExclusions = EXCLUSION_GROUPS.reduce((sum, g) => sum + g.items.length, 0);
   assert.equal(totalExclusions, 16);
@@ -85,12 +101,12 @@ test('computeBookDimensions returns portrait A4 on mobile and spread A4 on deskt
 });
 
 test('computeSpreadLabel handles cover, interior spreads, back cover, and mobile', () => {
-  assert.equal(computeSpreadLabel(0, 22, false), '01 / 22');
-  assert.equal(computeSpreadLabel(1, 22, false), '02–03 / 22');
-  assert.equal(computeSpreadLabel(2, 22, false), '02–03 / 22');
-  assert.equal(computeSpreadLabel(10, 22, false), '10–11 / 22');
-  assert.equal(computeSpreadLabel(21, 22, false), '22 / 22');
-  assert.equal(computeSpreadLabel(4, 22, true), '05 / 22');
+  assert.equal(computeSpreadLabel(0, 24, false), '01 / 24');
+  assert.equal(computeSpreadLabel(1, 24, false), '02–03 / 24');
+  assert.equal(computeSpreadLabel(2, 24, false), '02–03 / 24');
+  assert.equal(computeSpreadLabel(13, 24, false), '14–15 / 24');
+  assert.equal(computeSpreadLabel(23, 24, false), '24 / 24');
+  assert.equal(computeSpreadLabel(4, 24, true), '05 / 24');
 });
 
 test('clampZoom, findRecommendation, and groupTocSections behave properly', () => {
