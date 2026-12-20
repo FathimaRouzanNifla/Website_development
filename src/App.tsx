@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useMobileReader } from './utils/useMobileReader';
 import { usePrintDeck } from './utils/usePrintDeck';
 import { useReaderTables } from './utils/useReaderTables';
@@ -18,7 +18,7 @@ import { BRAND_INFO, CATALOGUE_PAGES, TOTAL_PAGES } from './data/catalogue';
 import { CataloguePageRenderer } from './components/pages/CataloguePageRenderer';
 import { PAGE_HEIGHT, PAGE_WIDTH } from './components/pages/PageShell';
 
-import type { FlipbookHandle } from './components/viewer/FlipbookViewer';
+import { FlipbookViewer } from './components/viewer/FlipbookViewer';
 import { TableOfContentsDrawer } from './components/viewer/TableOfContentsDrawer';
 import { ThumbnailsDrawer } from './components/viewer/ThumbnailsDrawer';
 import {
@@ -28,15 +28,13 @@ import {
   clampZoom,
   computeBookDimensions,
   computeSpreadLabel,
+  stepPageIndex,
 } from './utils/flipbook';
 import type { BookDimensions } from './utils/flipbook';
-
-const FlipbookViewer = lazy(() => import('./components/viewer/FlipbookViewer').then(module => ({ default: module.FlipbookViewer })));
 
 export default function App() {
   const mobile = useMobileReader();
   const { printing, print } = usePrintDeck();
-  const viewerRef = useRef<FlipbookHandle | null>(null);
   const stageContainerRef = useRef<HTMLDivElement | null>(null);
   const appShellRef = useRef<HTMLDivElement | null>(null);
 
@@ -52,7 +50,7 @@ export default function App() {
       : { width: 460, height: 650, isPortrait: false }
   );
 
-  // Resize observer keeps A4 book aspect exact across desktop & mobile
+  // Resize only the visible A4 spread, including when switching reading modes.
   useEffect(() => {
     const updateSize = () => {
       const container = stageContainerRef.current;
@@ -76,7 +74,7 @@ export default function App() {
       ro.disconnect();
       window.removeEventListener('resize', updateSize);
     };
-  }, []);
+  }, [mobile]);
 
   // Track native fullscreen changes
   useEffect(() => {
@@ -87,21 +85,42 @@ export default function App() {
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
+  const singlePage = mobile || dimensions.isPortrait;
+
+  // Update directly from the latest page index; rapid clicks never queue animations.
   const handleJumpToPage = useCallback((pageNumber: number) => {
-    const clamped = Math.max(1, Math.min(TOTAL_PAGES, pageNumber));
-    if (!mobile) viewerRef.current?.flipToPage(clamped);
-    setPageIndex(clamped - 1);
-  }, [mobile]);
+    setPageIndex(Math.max(0, Math.min(TOTAL_PAGES - 1, pageNumber - 1)));
+  }, []);
 
   const handlePrev = useCallback(() => {
-    if (mobile) setPageIndex(page => Math.max(0, page - 1));
-    else viewerRef.current?.flipPrev();
-  }, [mobile]);
+    setPageIndex(page => stepPageIndex(page, -1, TOTAL_PAGES, singlePage));
+  }, [singlePage]);
 
   const handleNext = useCallback(() => {
-    if (mobile) setPageIndex(page => Math.min(TOTAL_PAGES - 1, page + 1));
-    else viewerRef.current?.flipNext();
-  }, [mobile]);
+    setPageIndex(page => stepPageIndex(page, 1, TOTAL_PAGES, singlePage));
+  }, [singlePage]);
+
+  // Support natural touch swipes without hijacking vertical scroll or wide tables.
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const handleTouchStart = useCallback((event: React.TouchEvent<HTMLDivElement>) => {
+    touchStart.current = null;
+    if (event.touches.length !== 1 ||
+        (event.target instanceof Element && event.target.closest('a, button, input, select, textarea, [data-horizontal-scroll], table'))) return;
+    const touch = event.touches[0];
+    touchStart.current = { x: touch.clientX, y: touch.clientY };
+  }, []);
+
+  const handleTouchEnd = useCallback((event: React.TouchEvent<HTMLDivElement>) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || event.changedTouches.length !== 1) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx < 0) handleNext();
+    else handlePrev();
+  }, [handleNext, handlePrev]);
 
   const handleZoomIn = useCallback(() => {
     setZoom((z) => clampZoom(z + ZOOM_STEP));
@@ -173,9 +192,9 @@ export default function App() {
   }, [tocOpen, thumbsOpen, handleNext, handlePrev, handleJumpToPage, handleZoomIn, handleZoomOut, handleZoomReset]);
 
   const currentPageNumber = pageIndex + 1;
-  const spreadLabel = computeSpreadLabel(pageIndex, TOTAL_PAGES, mobile || dimensions.isPortrait);
-  const canGoPrev = pageIndex > 0;
-  const canGoNext = pageIndex < TOTAL_PAGES - 1;
+  const spreadLabel = computeSpreadLabel(pageIndex, TOTAL_PAGES, singlePage);
+  const canGoPrev = stepPageIndex(pageIndex, -1, TOTAL_PAGES, singlePage) !== pageIndex;
+  const canGoNext = stepPageIndex(pageIndex, 1, TOTAL_PAGES, singlePage) !== pageIndex;
   const currentMeta = CATALOGUE_PAGES[pageIndex] ?? CATALOGUE_PAGES[0];
 
   // Print scale maps 630px logical width cleanly to 210mm (~793.7px @ 96dpi)
@@ -187,7 +206,7 @@ export default function App() {
       className="h-full w-full flex flex-col overflow-hidden studio-desk-bg text-[#092653]"
     >
       {/* TOP BAR (strict 3-zone contract: Brand Wordmark | 4 clean links | 1 primary action) */}
-      <header className="gv-no-print shrink-0 h-14 px-2 sm:px-6 lg:px-8 bg-white/95 backdrop-blur-sm border-b border-[#092653]/12 flex items-center justify-between gap-1 sm:gap-8 z-30">
+      <header className="gv-no-print shrink-0 h-14 px-2 sm:px-6 lg:px-8 bg-white/95 border-b border-[#092653]/12 flex items-center justify-between gap-1 sm:gap-8 z-30">
         {/* Zone 1: Single-line brand wordmark */}
         <button
           type="button"
@@ -264,7 +283,8 @@ export default function App() {
 
       {mobile ? (
         <main ref={stageContainerRef} className="gv-no-print flex-1 min-h-0 flex flex-col">
-          <div key={pageIndex} ref={readerRef} className="mobile-reader" aria-label={currentMeta.label}>
+          <div key={pageIndex} ref={readerRef} className="mobile-reader" aria-label={currentMeta.label} data-page-number={currentPageNumber}
+            onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} onTouchCancel={() => { touchStart.current = null; }}>
             <CataloguePageRenderer pageNumber={currentPageNumber} onNavigate={handleJumpToPage} />
           </div>
         </main>
@@ -274,7 +294,7 @@ export default function App() {
         className={`gv-no-print flex-1 relative flex items-center justify-center ${
           zoom > 1 ? 'overflow-auto' : 'overflow-hidden'
         } px-3 sm:px-8 py-3`}
-        aria-label={`${BRAND_INFO.name} interactive 3D catalogue flipbook`}
+        aria-label={`${BRAND_INFO.name} interactive catalogue reader`}
       >
         {/* Left Floating Turn Arrow */}
         <button
@@ -282,7 +302,7 @@ export default function App() {
           onClick={handlePrev}
           disabled={!canGoPrev}
           aria-label="Previous page"
-          className={`flex absolute left-1 sm:left-4 lg:left-7 top-1/2 -translate-y-1/2 z-20 w-8 h-12 sm:w-12 sm:h-12 items-center justify-center bg-white/95 backdrop-blur-sm border border-[#092653]/18 shadow-md transition-all cursor-pointer ${
+          className={`flex absolute left-1 sm:left-4 lg:left-7 top-1/2 -translate-y-1/2 z-20 w-8 h-12 sm:w-12 sm:h-12 items-center justify-center bg-white/95 border border-[#092653]/18 shadow-md transition-all cursor-pointer ${
             canGoPrev
               ? 'text-[#092653] sm:hover:bg-[#092653] sm:hover:text-white sm:hover:border-[#092653] active:bg-[#092653] active:text-white'
               : 'text-[#94A3B8] opacity-35 cursor-not-allowed'
@@ -291,39 +311,22 @@ export default function App() {
           <ChevronLeft className="w-5 h-5" />
         </button>
 
-        {/* Genuine 3D Page-Flip Engine */}
-        <Suspense fallback={<p>Loading catalogue…</p>}>
-        <div
-          className="transition-transform duration-300 ease-out flex items-center justify-center"
-          style={{
-            transform:
-              !dimensions.isPortrait && pageIndex === 0
-                ? `translateX(-${Math.round((dimensions.width * zoom) / 2)}px)`
-                : !dimensions.isPortrait && pageIndex === TOTAL_PAGES - 1
-                ? `translateX(${Math.round((dimensions.width * zoom) / 2)}px)`
-                : 'translateX(0px)',
-          }}
-        >
-          <FlipbookViewer
-            key={dimensions.isPortrait ? 'portrait' : 'spread'}
-            ref={viewerRef}
-            isPortrait={dimensions.isPortrait}
-            fitScale={dimensions.width / PAGE_WIDTH}
-            initialPageIndex={pageIndex}
-            zoom={zoom}
-            onPageChange={setPageIndex}
-            onNavigateRequest={handleJumpToPage}
-          />
-        </div>
+        {/* Render only the current spread for fast, predictable page turns. */}
+        <FlipbookViewer
+          isPortrait={dimensions.isPortrait}
+          fitScale={dimensions.width / PAGE_WIDTH}
+          pageIndex={pageIndex}
+          zoom={zoom}
+          onNavigateRequest={handleJumpToPage}
+        />
 
-        </Suspense>
         {/* Right Floating Turn Arrow */}
         <button
           type="button"
           onClick={handleNext}
           disabled={!canGoNext}
           aria-label="Next page"
-          className={`flex absolute right-1 sm:right-4 lg:right-7 top-1/2 -translate-y-1/2 z-20 w-8 h-12 sm:w-12 sm:h-12 items-center justify-center bg-white/95 backdrop-blur-sm border border-[#092653]/18 shadow-md transition-all cursor-pointer ${
+          className={`flex absolute right-1 sm:right-4 lg:right-7 top-1/2 -translate-y-1/2 z-20 w-8 h-12 sm:w-12 sm:h-12 items-center justify-center bg-white/95 border border-[#092653]/18 shadow-md transition-all cursor-pointer ${
             canGoNext
               ? 'text-[#092653] sm:hover:bg-[#092653] sm:hover:text-white sm:hover:border-[#092653] active:bg-[#092653] active:text-white'
               : 'text-[#94A3B8] opacity-35 cursor-not-allowed'
@@ -336,7 +339,7 @@ export default function App() {
       )}
 
       {/* BOTTOM READING TOOLBAR (compact single row, mobile-friendly touch targets) */}
-      <footer className="gv-no-print shrink-0 h-13 px-3 sm:px-6 bg-white/95 backdrop-blur-sm border-t border-[#092653]/12 flex items-center justify-between gap-2 sm:gap-4 z-30">
+      <footer className="gv-no-print shrink-0 h-13 px-1.5 sm:px-6 bg-white/95 border-t border-[#092653]/12 flex items-center justify-between gap-2 sm:gap-4 z-30">
         {/* Left: Return to Cover & Active Chapter label */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
@@ -360,15 +363,16 @@ export default function App() {
             onClick={handlePrev}
             disabled={!canGoPrev}
             aria-label="Turn to previous page"
-            className="flex w-10 h-10 items-center justify-center text-[#092653] hover:bg-[#092653]/8 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="flex min-w-10 h-11 items-center justify-center gap-0.5 px-1 text-[#092653] hover:bg-[#092653]/8 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
-            <ChevronLeft className="w-5 h-5" />
+            <ChevronLeft className="w-4 h-4" />
+            <span className="text-[11px] font-semibold lg:hidden">Prev</span>
           </button>
 
           <div
             data-testid="page-indicator"
             aria-live="polite"
-            className="min-w-[82px] sm:min-w-[100px] text-center font-mono text-[12px] font-semibold tabular-nums text-[#092653]"
+            className="min-w-[65px] sm:min-w-[100px] text-center font-mono text-[12px] font-semibold tabular-nums text-[#092653]"
           >
             {spreadLabel}
           </div>
@@ -378,9 +382,10 @@ export default function App() {
             onClick={handleNext}
             disabled={!canGoNext}
             aria-label="Turn to next page"
-            className="flex w-10 h-10 items-center justify-center text-[#092653] hover:bg-[#092653]/8 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="flex min-w-10 h-11 items-center justify-center gap-0.5 px-1 text-[#092653] hover:bg-[#092653]/8 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
-            <ChevronRight className="w-5 h-5" />
+            <span className="text-[11px] font-semibold lg:hidden">Next</span>
+            <ChevronRight className="w-4 h-4" />
           </button>
         </div>
 
