@@ -302,9 +302,6 @@ export default function App() {
           zoom > 1 ? 'overflow-auto' : 'overflow-hidden'
         } px-3 sm:px-8 py-3`}
         aria-label={`${BRAND_INFO.name} interactive catalogue reader`}
-        onTouchStart={mobile ? handleTouchStart : undefined}
-        onTouchEnd={mobile ? handleTouchEnd : undefined}
-        onTouchCancel={() => { touchStart.current = null; }}
       >
         {/* Left Floating Turn Arrow */}
         <button
@@ -329,6 +326,8 @@ export default function App() {
           pageIndex={pageIndex}
           zoom={zoom}
           onNavigateRequest={handleJumpToPage}
+          onPrevious={handlePrev}
+          onNext={handleNext}
         />
 
         {/* Right Floating Turn Arrow */}

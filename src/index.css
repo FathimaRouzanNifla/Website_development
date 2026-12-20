@@ -295,3 +295,26 @@
     animation: gv-leaf-backward 240ms ease-out;
   }
 }
+
+/* Drag the actual leaf, with one adjacent page revealed beneath it.
+   Keep native vertical scrolling, pinch-zoom and interactive links available. */
+.gv-book-draggable {
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gv-book-draggable[data-dragging="true"] { cursor: grabbing; }
+.gv-book-draggable > [data-page-number] { position: relative; z-index: 1; }
+.gv-drag-underpage { position: absolute; z-index: 0; overflow: hidden; pointer-events: none; background: white; }
+.gv-book-draggable > [data-drag-leaf] {
+  z-index: 2;
+  animation: none !important;
+  transform-origin: var(--gv-drag-origin, center center);
+  transform: perspective(1400px) rotateY(var(--gv-drag-angle, 0deg));
+  will-change: transform;
+  backface-visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gv-book-draggable > [data-drag-leaf] { transform: none; }
+}
