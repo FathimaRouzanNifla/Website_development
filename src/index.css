@@ -272,3 +272,26 @@
 .mobile-reader article .mobile-model-badge { width: auto !important; min-width: 126px; height: auto !important; min-height: 92px; }
 
 .mobile-reader article .mobile-print-chart { display: none; }
+
+/* A short, compositor-friendly book turn on the incoming leaf only.
+   Navigation never waits for the animation and reduced-motion users skip it. */
+@keyframes gv-leaf-forward {
+  from { transform: perspective(1400px) rotateY(-26deg); opacity: 0.92; }
+  to { transform: perspective(1400px) rotateY(0); opacity: 1; }
+}
+@keyframes gv-leaf-backward {
+  from { transform: perspective(1400px) rotateY(26deg); opacity: 0.92; }
+  to { transform: perspective(1400px) rotateY(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gv-turn-forward > .gv-page-left,
+  .gv-turn-forward > .gv-page-cover {
+    transform-origin: right center;
+    animation: gv-leaf-forward 240ms ease-out;
+  }
+  .gv-turn-backward > .gv-page-right,
+  .gv-turn-backward > .gv-page-cover {
+    transform-origin: left center;
+    animation: gv-leaf-backward 240ms ease-out;
+  }
+}

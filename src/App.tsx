@@ -34,12 +34,15 @@ import type { BookDimensions } from './utils/flipbook';
 
 export default function App() {
   const mobile = useMobileReader();
+  const [readMode, setReadMode] = useState(false);
+  const [turnDirection, setTurnDirection] = useState<'forward' | 'backward'>('forward');
+  const mobileReader = mobile && readMode;
   const { printing, print } = usePrintDeck();
   const stageContainerRef = useRef<HTMLDivElement | null>(null);
   const appShellRef = useRef<HTMLDivElement | null>(null);
 
   const [pageIndex, setPageIndex] = useState(0);
-  const readerRef = useReaderTables(pageIndex, mobile);
+  const readerRef = useReaderTables(pageIndex, mobileReader);
   const [zoom, setZoom] = useState(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [tocOpen, setTocOpen] = useState(false);
@@ -74,7 +77,7 @@ export default function App() {
       ro.disconnect();
       window.removeEventListener('resize', updateSize);
     };
-  }, [mobile]);
+  }, [mobile, readMode]);
 
   // Track native fullscreen changes
   useEffect(() => {
@@ -89,20 +92,23 @@ export default function App() {
 
   // Update directly from the latest page index; rapid clicks never queue animations.
   const handleJumpToPage = useCallback((pageNumber: number) => {
+    setTurnDirection(pageNumber - 1 >= pageIndex ? 'forward' : 'backward');
     setPageIndex(Math.max(0, Math.min(TOTAL_PAGES - 1, pageNumber - 1)));
-  }, []);
+  }, [pageIndex]);
 
   const handlePrev = useCallback(() => {
+    setTurnDirection('backward');
     setPageIndex(page => stepPageIndex(page, -1, TOTAL_PAGES, singlePage));
   }, [singlePage]);
 
   const handleNext = useCallback(() => {
+    setTurnDirection('forward');
     setPageIndex(page => stepPageIndex(page, 1, TOTAL_PAGES, singlePage));
   }, [singlePage]);
 
   // Support natural touch swipes without hijacking vertical scroll or wide tables.
   const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const handleTouchStart = useCallback((event: React.TouchEvent<HTMLDivElement>) => {
+  const handleTouchStart = useCallback((event: React.TouchEvent<HTMLElement>) => {
     touchStart.current = null;
     if (event.touches.length !== 1 ||
         (event.target instanceof Element && event.target.closest('a, button, input, select, textarea, [data-horizontal-scroll], table'))) return;
@@ -110,7 +116,7 @@ export default function App() {
     touchStart.current = { x: touch.clientX, y: touch.clientY };
   }, []);
 
-  const handleTouchEnd = useCallback((event: React.TouchEvent<HTMLDivElement>) => {
+  const handleTouchEnd = useCallback((event: React.TouchEvent<HTMLElement>) => {
     const start = touchStart.current;
     touchStart.current = null;
     if (!start || event.changedTouches.length !== 1) return;
@@ -281,20 +287,24 @@ export default function App() {
         </div>
       </header>
 
-      {mobile ? (
-        <main ref={stageContainerRef} className="gv-no-print flex-1 min-h-0 flex flex-col">
-          <div key={pageIndex} ref={readerRef} className="mobile-reader" aria-label={currentMeta.label} data-page-number={currentPageNumber}
-            onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} onTouchCancel={() => { touchStart.current = null; }}>
+      {mobileReader ? (
+        <main ref={stageContainerRef} className="gv-no-print order-2 lg:order-none flex-1 min-h-0 flex flex-col"
+          onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}
+          onTouchCancel={() => { touchStart.current = null; }}>
+          <div key={pageIndex} ref={readerRef} className="mobile-reader" aria-label={currentMeta.label} data-page-number={currentPageNumber}>
             <CataloguePageRenderer pageNumber={currentPageNumber} onNavigate={handleJumpToPage} />
           </div>
         </main>
       ) : (
       <main
         ref={stageContainerRef}
-        className={`gv-no-print flex-1 relative flex items-center justify-center ${
+        className={`gv-no-print order-2 lg:order-none flex-1 min-h-0 relative flex items-center justify-center ${
           zoom > 1 ? 'overflow-auto' : 'overflow-hidden'
         } px-3 sm:px-8 py-3`}
         aria-label={`${BRAND_INFO.name} interactive catalogue reader`}
+        onTouchStart={mobile ? handleTouchStart : undefined}
+        onTouchEnd={mobile ? handleTouchEnd : undefined}
+        onTouchCancel={() => { touchStart.current = null; }}
       >
         {/* Left Floating Turn Arrow */}
         <button
@@ -302,7 +312,7 @@ export default function App() {
           onClick={handlePrev}
           disabled={!canGoPrev}
           aria-label="Previous page"
-          className={`flex absolute left-1 sm:left-4 lg:left-7 top-1/2 -translate-y-1/2 z-20 w-8 h-12 sm:w-12 sm:h-12 items-center justify-center bg-white/95 border border-[#092653]/18 shadow-md transition-all cursor-pointer ${
+          className={`hidden lg:flex absolute left-1 sm:left-4 lg:left-7 top-1/2 -translate-y-1/2 z-20 w-8 h-12 sm:w-12 sm:h-12 items-center justify-center bg-white/95 border border-[#092653]/18 shadow-md transition-all cursor-pointer ${
             canGoPrev
               ? 'text-[#092653] sm:hover:bg-[#092653] sm:hover:text-white sm:hover:border-[#092653] active:bg-[#092653] active:text-white'
               : 'text-[#94A3B8] opacity-35 cursor-not-allowed'
@@ -313,7 +323,8 @@ export default function App() {
 
         {/* Render only the current spread for fast, predictable page turns. */}
         <FlipbookViewer
-          isPortrait={dimensions.isPortrait}
+          isPortrait={singlePage}
+          turnDirection={turnDirection}
           fitScale={dimensions.width / PAGE_WIDTH}
           pageIndex={pageIndex}
           zoom={zoom}
@@ -326,7 +337,7 @@ export default function App() {
           onClick={handleNext}
           disabled={!canGoNext}
           aria-label="Next page"
-          className={`flex absolute right-1 sm:right-4 lg:right-7 top-1/2 -translate-y-1/2 z-20 w-8 h-12 sm:w-12 sm:h-12 items-center justify-center bg-white/95 border border-[#092653]/18 shadow-md transition-all cursor-pointer ${
+          className={`hidden lg:flex absolute right-1 sm:right-4 lg:right-7 top-1/2 -translate-y-1/2 z-20 w-8 h-12 sm:w-12 sm:h-12 items-center justify-center bg-white/95 border border-[#092653]/18 shadow-md transition-all cursor-pointer ${
             canGoNext
               ? 'text-[#092653] sm:hover:bg-[#092653] sm:hover:text-white sm:hover:border-[#092653] active:bg-[#092653] active:text-white'
               : 'text-[#94A3B8] opacity-35 cursor-not-allowed'
@@ -339,7 +350,7 @@ export default function App() {
       )}
 
       {/* BOTTOM READING TOOLBAR (compact single row, mobile-friendly touch targets) */}
-      <footer className="gv-no-print shrink-0 h-13 px-1.5 sm:px-6 bg-white/95 border-t border-[#092653]/12 flex items-center justify-between gap-2 sm:gap-4 z-30">
+      <footer className="gv-no-print order-1 lg:order-none shrink-0 h-13 px-1.5 sm:px-6 bg-white/95 border-t border-[#092653]/12 flex items-center justify-between gap-2 sm:gap-4 z-30">
         {/* Left: Return to Cover & Active Chapter label */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
@@ -347,9 +358,14 @@ export default function App() {
             onClick={() => handleJumpToPage(1)}
             disabled={pageIndex === 0}
             aria-label="Return to cover"
-            className="w-10 h-10 flex items-center justify-center text-[#092653] hover:bg-[#092653]/6 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
+            className="w-10 h-10 hidden lg:flex items-center justify-center text-[#092653] hover:bg-[#092653]/6 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
           >
             <Home className="w-4 h-4" />
+          </button>
+          <button type="button" onClick={() => setReadMode(value => !value)}
+            aria-label={readMode ? 'Switch to book view' : 'Switch to reading view'}
+            className="lg:hidden h-11 px-2 border border-[#092653]/15 text-[11px] font-semibold text-[#092653]">
+            {readMode ? 'Book' : 'Read'}
           </button>
           <span className="hidden lg:inline-block text-[12px] font-medium text-[#5A6B82] truncate">
             {currentMeta.label}
