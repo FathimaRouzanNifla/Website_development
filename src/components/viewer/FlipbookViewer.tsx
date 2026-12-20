@@ -6,6 +6,7 @@ import { PAGE_HEIGHT, PAGE_WIDTH } from '../pages/PageShell';
 
 interface FlipbookViewerProps {
   isPortrait: boolean;
+  turnDirection: 'forward' | 'backward';
   fitScale: number;
   pageIndex: number;
   zoom: number;
@@ -14,7 +15,7 @@ interface FlipbookViewerProps {
 
 // Keep the printed A4 book layout, but mount only the pages currently visible.
 export const FlipbookViewer = React.memo(function FlipbookViewer({
-  isPortrait, fitScale, pageIndex, zoom, onNavigateRequest,
+  isPortrait, turnDirection, fitScale, pageIndex, zoom, onNavigateRequest,
 }: FlipbookViewerProps) {
   const pages = getVisiblePageNumbers(pageIndex, TOTAL_PAGES, isPortrait);
   const scale = fitScale * zoom;
@@ -26,7 +27,7 @@ export const FlipbookViewer = React.memo(function FlipbookViewer({
     >
       <div
         data-testid="flipbook-stage"
-        className="gv-book-stack-shadow flex shrink-0"
+        className={`gv-book-stack-shadow gv-turn-${turnDirection} flex shrink-0`}
         style={{
           width: logicalWidth,
           height: PAGE_HEIGHT,
