@@ -1,4 +1,7 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useMobileReader } from './utils/useMobileReader';
+import { usePrintDeck } from './utils/usePrintDeck';
+import { useReaderTables } from './utils/useReaderTables';
 import {
   ChevronLeft,
   ChevronRight,
@@ -14,7 +17,7 @@ import {
 import { BRAND_INFO, CATALOGUE_PAGES, TOTAL_PAGES } from './data/catalogue';
 import { CataloguePageRenderer } from './components/pages/CataloguePageRenderer';
 import { PAGE_HEIGHT, PAGE_WIDTH } from './components/pages/PageShell';
-import { FlipbookViewer } from './components/viewer/FlipbookViewer';
+
 import type { FlipbookHandle } from './components/viewer/FlipbookViewer';
 import { TableOfContentsDrawer } from './components/viewer/TableOfContentsDrawer';
 import { ThumbnailsDrawer } from './components/viewer/ThumbnailsDrawer';
@@ -28,12 +31,17 @@ import {
 } from './utils/flipbook';
 import type { BookDimensions } from './utils/flipbook';
 
+const FlipbookViewer = lazy(() => import('./components/viewer/FlipbookViewer').then(module => ({ default: module.FlipbookViewer })));
+
 export default function App() {
+  const mobile = useMobileReader();
+  const { printing, print } = usePrintDeck();
   const viewerRef = useRef<FlipbookHandle | null>(null);
   const stageContainerRef = useRef<HTMLDivElement | null>(null);
   const appShellRef = useRef<HTMLDivElement | null>(null);
 
   const [pageIndex, setPageIndex] = useState(0);
+  const readerRef = useReaderTables(pageIndex, mobile);
   const [zoom, setZoom] = useState(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [tocOpen, setTocOpen] = useState(false);
@@ -81,17 +89,19 @@ export default function App() {
 
   const handleJumpToPage = useCallback((pageNumber: number) => {
     const clamped = Math.max(1, Math.min(TOTAL_PAGES, pageNumber));
-    viewerRef.current?.flipToPage(clamped);
+    if (!mobile) viewerRef.current?.flipToPage(clamped);
     setPageIndex(clamped - 1);
-  }, []);
+  }, [mobile]);
 
   const handlePrev = useCallback(() => {
-    viewerRef.current?.flipPrev();
-  }, []);
+    if (mobile) setPageIndex(page => Math.max(0, page - 1));
+    else viewerRef.current?.flipPrev();
+  }, [mobile]);
 
   const handleNext = useCallback(() => {
-    viewerRef.current?.flipNext();
-  }, []);
+    if (mobile) setPageIndex(page => Math.min(TOTAL_PAGES - 1, page + 1));
+    else viewerRef.current?.flipNext();
+  }, [mobile]);
 
   const handleZoomIn = useCallback(() => {
     setZoom((z) => clampZoom(z + ZOOM_STEP));
@@ -105,9 +115,7 @@ export default function App() {
     setZoom(1);
   }, []);
 
-  const handlePrint = useCallback(() => {
-    window.print();
-  }, []);
+
 
   const handleToggleFullscreen = useCallback(async () => {
     const el = appShellRef.current ?? document.documentElement;
@@ -134,7 +142,7 @@ export default function App() {
         setThumbsOpen(false);
         return;
       }
-      if (tocOpen || thumbsOpen) return;
+      if (tocOpen || thumbsOpen || (e.target instanceof Element && e.target.closest('[data-horizontal-scroll]'))) return;
 
       if (e.key === 'ArrowRight') {
         e.preventDefault();
@@ -165,7 +173,7 @@ export default function App() {
   }, [tocOpen, thumbsOpen, handleNext, handlePrev, handleJumpToPage, handleZoomIn, handleZoomOut, handleZoomReset]);
 
   const currentPageNumber = pageIndex + 1;
-  const spreadLabel = computeSpreadLabel(pageIndex, TOTAL_PAGES, dimensions.isPortrait);
+  const spreadLabel = computeSpreadLabel(pageIndex, TOTAL_PAGES, mobile || dimensions.isPortrait);
   const canGoPrev = pageIndex > 0;
   const canGoNext = pageIndex < TOTAL_PAGES - 1;
   const currentMeta = CATALOGUE_PAGES[pageIndex] ?? CATALOGUE_PAGES[0];
@@ -179,7 +187,7 @@ export default function App() {
       className="h-full w-full flex flex-col overflow-hidden studio-desk-bg text-[#092653]"
     >
       {/* TOP BAR (strict 3-zone contract: Brand Wordmark | 4 clean links | 1 primary action) */}
-      <header className="gv-no-print shrink-0 h-14 px-4 sm:px-6 lg:px-8 bg-white/95 backdrop-blur-sm border-b border-[#092653]/12 flex items-center justify-between gap-4 sm:gap-8 z-30">
+      <header className="gv-no-print shrink-0 h-14 px-2 sm:px-6 lg:px-8 bg-white/95 backdrop-blur-sm border-b border-[#092653]/12 flex items-center justify-between gap-1 sm:gap-8 z-30">
         {/* Zone 1: Single-line brand wordmark */}
         <button
           type="button"
@@ -230,7 +238,7 @@ export default function App() {
             type="button"
             onClick={() => setTocOpen(true)}
             aria-label="Open table of contents"
-            className="md:hidden w-10 h-10 flex items-center justify-center text-[#092653] hover:bg-[#092653]/6 cursor-pointer"
+            className="md:hidden w-11 h-11 flex items-center justify-center text-[#092653] hover:bg-[#092653]/6 cursor-pointer"
           >
             <List className="w-5 h-5" />
           </button>
@@ -238,22 +246,29 @@ export default function App() {
             type="button"
             onClick={() => setThumbsOpen(true)}
             aria-label="Open page thumbnails"
-            className="md:hidden w-10 h-10 flex items-center justify-center text-[#092653] hover:bg-[#092653]/6 cursor-pointer"
+            className="md:hidden w-11 h-11 flex items-center justify-center text-[#092653] hover:bg-[#092653]/6 cursor-pointer"
           >
             <LayoutGrid className="w-5 h-5" />
           </button>
           <button
             type="button"
-            onClick={handlePrint}
-            className="px-3.5 sm:px-4 py-2 bg-[#092653] text-white text-[12px] font-display font-bold tracking-[0.04em] hover:bg-[#142D4E] transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+            onClick={() => void print()}
+            aria-label="Print or save PDF"
+            className="w-11 h-11 justify-center sm:w-auto sm:h-auto px-2.5 sm:px-4 py-2 bg-[#092653] text-white text-[12px] font-display font-bold tracking-[0.04em] hover:bg-[#142D4E] transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5 text-[#8BD93B]" />
-            <span>Print / PDF</span>
+            <span className="hidden sm:inline">Print / PDF</span>
           </button>
         </div>
       </header>
 
-      {/* MAIN INTERACTIVE 3D FLIPBOOK STAGE */}
+      {mobile ? (
+        <main ref={stageContainerRef} className="gv-no-print flex-1 min-h-0 flex flex-col">
+          <div key={pageIndex} ref={readerRef} className="mobile-reader" aria-label={currentMeta.label}>
+            <CataloguePageRenderer pageNumber={currentPageNumber} onNavigate={handleJumpToPage} />
+          </div>
+        </main>
+      ) : (
       <main
         ref={stageContainerRef}
         className={`gv-no-print flex-1 relative flex items-center justify-center ${
@@ -277,6 +292,7 @@ export default function App() {
         </button>
 
         {/* Genuine 3D Page-Flip Engine */}
+        <Suspense fallback={<p>Loading catalogue…</p>}>
         <div
           className="transition-transform duration-300 ease-out flex items-center justify-center"
           style={{
@@ -300,6 +316,7 @@ export default function App() {
           />
         </div>
 
+        </Suspense>
         {/* Right Floating Turn Arrow */}
         <button
           type="button"
@@ -315,6 +332,8 @@ export default function App() {
           <ChevronRight className="w-5 h-5" />
         </button>
       </main>
+
+      )}
 
       {/* BOTTOM READING TOOLBAR (compact single row, mobile-friendly touch targets) */}
       <footer className="gv-no-print shrink-0 h-13 px-3 sm:px-6 bg-white/95 backdrop-blur-sm border-t border-[#092653]/12 flex items-center justify-between gap-2 sm:gap-4 z-30">
@@ -341,7 +360,7 @@ export default function App() {
             onClick={handlePrev}
             disabled={!canGoPrev}
             aria-label="Turn to previous page"
-            className="hidden sm:flex w-10 h-10 items-center justify-center text-[#092653] hover:bg-[#092653]/8 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="flex w-10 h-10 items-center justify-center text-[#092653] hover:bg-[#092653]/8 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -359,7 +378,7 @@ export default function App() {
             onClick={handleNext}
             disabled={!canGoNext}
             aria-label="Turn to next page"
-            className="hidden sm:flex w-10 h-10 items-center justify-center text-[#092653] hover:bg-[#092653]/8 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="flex w-10 h-10 items-center justify-center text-[#092653] hover:bg-[#092653]/8 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
@@ -367,7 +386,7 @@ export default function App() {
 
         {/* Right: Zoom & Fullscreen Controls */}
         <div className="flex items-center gap-1 shrink-0">
-          <div className="hidden sm:flex items-center gap-0.5 mr-1">
+          <div className="hidden lg:flex items-center gap-0.5 mr-1">
             <button
               type="button"
               onClick={handleZoomOut}
@@ -431,13 +450,13 @@ export default function App() {
       <ThumbnailsDrawer
         open={thumbsOpen}
         currentPageNumber={currentPageNumber}
-        isPortrait={dimensions.isPortrait}
+        isPortrait={mobile || dimensions.isPortrait}
         onClose={() => setThumbsOpen(false)}
         onSelectPage={handleJumpToPage}
       />
 
       {/* DEDICATED A4 PRINT / PDF EXPORT DECK (rendered only when printing) */}
-      <div className="gv-print-deck" aria-hidden="true">
+      {printing && <div id="catalogue-print" className="gv-print-deck" aria-hidden="true">
         {Array.from({ length: TOTAL_PAGES }).map((_, idx) => (
           <div key={idx} className="gv-print-page">
             <div
@@ -452,7 +471,7 @@ export default function App() {
             </div>
           </div>
         ))}
-      </div>
+      </div>}
     </div>
   );
 }
