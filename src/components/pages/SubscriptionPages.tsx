@@ -8,9 +8,9 @@ import {
 } from '../../data/catalogue';
 import { PageCanvas, StudioPhoto } from './PageShell';
 
-const SUB_STARTER_PHOTO = '/src/assets/images/genvibe_sub_starter_1797688141521.jpg';
-const SUB_BUSINESS_PHOTO = '/src/assets/images/genvibe_sub_business_1797688140989.jpg';
-const SUB_STORE_PHOTO = '/src/assets/images/genvibe_sub_store_1797688143403.jpg';
+import SUB_STARTER_PHOTO from '../../assets/images/genvibe_sub_starter_1797688141521.webp';
+import SUB_BUSINESS_PHOTO from '../../assets/images/genvibe_sub_business_1797688140989.webp';
+import SUB_STORE_PHOTO from '../../assets/images/genvibe_sub_store_1797688143403.webp';
 
 const SUB_HIGHLIGHTS = [
   'Predictable monthly payments.',

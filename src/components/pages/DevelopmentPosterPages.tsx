@@ -3,10 +3,10 @@ import { Check } from 'lucide-react';
 import { CUSTOM_APP_QUOTE_NOTE, DEVELOPMENT_PACKAGES } from '../../data/catalogue';
 import { PageCanvas, StudioPhoto } from './PageShell';
 
-const STARTER_PHOTO = '/src/assets/images/genvibe_starter_site_1797688121008.jpg';
-const PROFESSIONAL_PHOTO = '/src/assets/images/genvibe_professional_site_1797688122100.jpg';
-const ECOMMERCE_PHOTO = '/src/assets/images/genvibe_ecommerce_store_1797688120913.jpg';
-const CUSTOM_APP_PHOTO = '/src/assets/images/genvibe_custom_app_1797688121034.jpg';
+import STARTER_PHOTO from '../../assets/images/genvibe_starter_site_1797688121008.webp';
+import PROFESSIONAL_PHOTO from '../../assets/images/genvibe_professional_site_1797688122100.webp';
+import ECOMMERCE_PHOTO from '../../assets/images/genvibe_ecommerce_store_1797688120913.webp';
+import CUSTOM_APP_PHOTO from '../../assets/images/genvibe_custom_app_1797688121034.webp';
 
 /**
  * PAGE 04 — STARTER WEBSITE ADVERTISING POSTER
