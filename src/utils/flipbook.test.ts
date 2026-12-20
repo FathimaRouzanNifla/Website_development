@@ -35,12 +35,12 @@ test('catalogue page sequence covers 24 consecutive pages', () => {
 
 test('development packages preserve exact commercial pricing', () => {
   assert.equal(DEVELOPMENT_PACKAGES.length, 4);
-  assert.equal(DEVELOPMENT_PACKAGES[0].sriLankaPrice, 'LKR 45,000–65,000');
-  assert.equal(DEVELOPMENT_PACKAGES[0].internationalPrice, 'USD 299–449');
-  assert.equal(DEVELOPMENT_PACKAGES[1].sriLankaPrice, 'LKR 85,000–150,000');
-  assert.equal(DEVELOPMENT_PACKAGES[1].internationalPrice, 'USD 599–999');
-  assert.equal(DEVELOPMENT_PACKAGES[2].sriLankaPrice, 'LKR 175,000–350,000');
-  assert.equal(DEVELOPMENT_PACKAGES[2].internationalPrice, 'USD 1,499–2,999');
+  assert.equal(DEVELOPMENT_PACKAGES[0].sriLankaPrice, 'From LKR 45,000');
+  assert.equal(DEVELOPMENT_PACKAGES[0].internationalPrice, 'From USD 299');
+  assert.equal(DEVELOPMENT_PACKAGES[1].sriLankaPrice, 'From LKR 85,000');
+  assert.equal(DEVELOPMENT_PACKAGES[1].internationalPrice, 'From USD 599');
+  assert.equal(DEVELOPMENT_PACKAGES[2].sriLankaPrice, 'From LKR 175,000');
+  assert.equal(DEVELOPMENT_PACKAGES[2].internationalPrice, 'From USD 1,499');
   assert.equal(DEVELOPMENT_PACKAGES[3].sriLankaPrice, 'LKR 350,000+');
   assert.equal(DEVELOPMENT_PACKAGES[3].internationalPrice, 'USD 3,000+');
 });
