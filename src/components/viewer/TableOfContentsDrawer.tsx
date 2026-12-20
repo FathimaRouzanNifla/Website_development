@@ -1,4 +1,5 @@
 import React from 'react';
+import { useDialogFocus } from '../../utils/useDialogFocus';
 import { X, ArrowRight } from 'lucide-react';
 import { BRAND_INFO, TOTAL_PAGES } from '../../data/catalogue';
 import { groupTocSections, padPageNumber } from '../../utils/flipbook';
@@ -16,6 +17,7 @@ export const TableOfContentsDrawer: React.FC<TableOfContentsDrawerProps> = ({
   onClose,
   onSelectPage,
 }) => {
+  const dialogRef = useDialogFocus(open);
   if (!open) return null;
 
   const sections = groupTocSections();
@@ -23,6 +25,8 @@ export const TableOfContentsDrawer: React.FC<TableOfContentsDrawerProps> = ({
   return (
     <div
       className="fixed inset-0 z-50 flex gv-no-print"
+      ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label="Table of contents"
@@ -32,6 +36,7 @@ export const TableOfContentsDrawer: React.FC<TableOfContentsDrawerProps> = ({
         type="button"
         aria-label="Close table of contents"
         onClick={onClose}
+        tabIndex={-1}
         className="flex-1 bg-[#092653]/35 backdrop-blur-[2px] cursor-pointer"
       />
 

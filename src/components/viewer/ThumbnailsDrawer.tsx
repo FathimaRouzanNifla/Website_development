@@ -1,4 +1,5 @@
 import React from 'react';
+import { useDialogFocus } from '../../utils/useDialogFocus';
 import { X } from 'lucide-react';
 import { CATALOGUE_PAGES, TOTAL_PAGES } from '../../data/catalogue';
 import { padPageNumber } from '../../utils/flipbook';
@@ -24,6 +25,7 @@ export const ThumbnailsDrawer: React.FC<ThumbnailsDrawerProps> = ({
   onClose,
   onSelectPage,
 }) => {
+  const dialogRef = useDialogFocus(open);
   if (!open) return null;
 
   const isCurrentSpreadPage = (pageNum: number) => {
@@ -37,6 +39,8 @@ export const ThumbnailsDrawer: React.FC<ThumbnailsDrawerProps> = ({
   return (
     <div
       className="fixed inset-0 z-50 flex flex-col justify-end gv-no-print"
+      ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label="Page thumbnails"
@@ -46,6 +50,7 @@ export const ThumbnailsDrawer: React.FC<ThumbnailsDrawerProps> = ({
         type="button"
         aria-label="Close page thumbnails"
         onClick={onClose}
+        tabIndex={-1}
         className="flex-1 bg-[#092653]/35 backdrop-blur-[2px] cursor-pointer"
       />
 
