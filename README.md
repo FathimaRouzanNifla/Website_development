@@ -1,6 +1,6 @@
 # GenVibe Solutions – Website Development catalogue
 
-React and TypeScript catalogue with a responsive mobile reader and original desktop flipbook.
+React and TypeScript catalogue with a responsive mobile reader and lightweight desktop book spreads. Only the current pages are rendered during navigation.
 The print/PDF layout is kept separate. Pricing comes from `src/data/catalogue.ts`.
 
 ## Run locally
