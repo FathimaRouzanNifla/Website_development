@@ -21,6 +21,8 @@ import {
   clampZoom,
   computeBookDimensions,
   computeSpreadLabel,
+  getVisiblePageNumbers,
+  stepPageIndex,
   findRecommendation,
   groupTocSections,
 } from './flipbook';
@@ -121,4 +123,28 @@ test('clampZoom, findRecommendation, and groupTocSections behave properly', () =
   const sections = groupTocSections();
   assert.ok(sections.length >= 6);
   assert.equal(sections[0].section, 'Publication');
+});
+
+test('reader renders at most two pages and handles rapid forward/backward turns', () => {
+  assert.deepEqual(getVisiblePageNumbers(0, 24, false), [1]);
+  assert.deepEqual(getVisiblePageNumbers(2, 24, false), [2, 3]);
+  assert.deepEqual(getVisiblePageNumbers(23, 24, false), [24]);
+  assert.deepEqual(getVisiblePageNumbers(9, 24, true), [10]);
+  let index = 0;
+  const forward = [index];
+  for (let i = 0; i < 20; i++) {
+    const next = stepPageIndex(index, 1, 24, false);
+    if (next === index) break;
+    index = next;
+    forward.push(index);
+  }
+  assert.deepEqual(forward, [0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23]);
+  for (let i = forward.length - 2; i >= 0; i--) {
+    index = stepPageIndex(index, -1, 24, false);
+    assert.equal(index, forward[i]);
+  }
+  assert.equal(stepPageIndex(2, 1, 24, false), 3);
+  assert.equal(stepPageIndex(2, -1, 24, false), 0);
+  assert.equal(stepPageIndex(22, 1, 24, true), 23);
+  assert.equal(stepPageIndex(23, 1, 24, true), 23);
 });
