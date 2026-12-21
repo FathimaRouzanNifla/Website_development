@@ -70,7 +70,7 @@ export const ThumbnailsDrawer: React.FC<ThumbnailsDrawerProps> = ({
           </button>
         </div>
 
-        <div className="pt-4 pb-2 overflow-x-auto gv-scroll-thin flex gap-4 items-start">
+        <div className="pt-4 pb-3 overflow-x-auto overscroll-x-contain gv-scroll-thin flex gap-4 items-start">
           {CATALOGUE_PAGES.map((page) => {
             const active = isCurrentSpreadPage(page.pageNumber);
             return (

@@ -98,6 +98,11 @@ test('computeBookDimensions returns portrait A4 on mobile and spread A4 on deskt
   assert.equal(desktop.isPortrait, false);
   assert.ok(desktop.width * 2 < 1440);
   assert.ok(Math.abs(desktop.width / desktop.height - A4_RATIO) < 0.02);
+
+  const landscapePhone = computeBookDimensions(844, 250);
+  assert.equal(landscapePhone.isPortrait, true);
+  assert.ok(landscapePhone.height <= 250);
+  assert.ok(Math.abs(landscapePhone.width / landscapePhone.height - A4_RATIO) < 0.02);
 });
 
 test('computeSpreadLabel handles cover, interior spreads, back cover, and mobile', () => {

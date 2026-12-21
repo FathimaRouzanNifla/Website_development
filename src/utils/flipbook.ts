@@ -21,13 +21,13 @@ export function computeBookDimensions(
   containerWidth: number,
   containerHeight: number
 ): BookDimensions {
-  const safeWidth = Math.max(containerWidth, 300);
-  const safeHeight = Math.max(containerHeight, 400);
+  const safeWidth = Math.max(containerWidth, 260);
+  const safeHeight = Math.max(containerHeight, 160);
   const isPortrait = safeWidth < 900;
 
   if (isPortrait) {
-    const maxW = Math.min(safeWidth - (safeWidth < 640 ? 58 : 28), 520);
-    const maxH = Math.max(safeHeight - 24, 380);
+    const maxW = Math.min(safeWidth - 24, 520);
+    const maxH = Math.max(safeHeight - 16, 140);
     let width = maxW;
     let height = width / A4_RATIO;
     if (height > maxH) {
