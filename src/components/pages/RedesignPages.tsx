@@ -9,7 +9,7 @@ import {
 } from '../../data/catalogue';
 import { PageCanvas, StudioPhoto } from './PageShell';
 
-const REDESIGN_AUDIT_PHOTO = '/src/assets/images/genvibe_redesign_audit_1797693782124.jpg';
+import REDESIGN_AUDIT_PHOTO from '../../assets/images/genvibe_redesign_audit_1797693782124.webp';
 
 interface RedesignNavProps {
   onNavigate?: (pageNumber: number) => void;

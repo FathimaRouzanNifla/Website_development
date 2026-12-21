@@ -1,4 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useMobileReader } from './utils/useMobileReader';
+import { usePrintDeck } from './utils/usePrintDeck';
+import { useReaderTables } from './utils/useReaderTables';
 import {
   ChevronLeft,
   ChevronRight,
@@ -14,8 +17,8 @@ import {
 import { BRAND_INFO, CATALOGUE_PAGES, TOTAL_PAGES } from './data/catalogue';
 import { CataloguePageRenderer } from './components/pages/CataloguePageRenderer';
 import { PAGE_HEIGHT, PAGE_WIDTH } from './components/pages/PageShell';
+
 import { FlipbookViewer } from './components/viewer/FlipbookViewer';
-import type { FlipbookHandle } from './components/viewer/FlipbookViewer';
 import { TableOfContentsDrawer } from './components/viewer/TableOfContentsDrawer';
 import { ThumbnailsDrawer } from './components/viewer/ThumbnailsDrawer';
 import {
@@ -25,15 +28,21 @@ import {
   clampZoom,
   computeBookDimensions,
   computeSpreadLabel,
+  stepPageIndex,
 } from './utils/flipbook';
 import type { BookDimensions } from './utils/flipbook';
 
 export default function App() {
-  const viewerRef = useRef<FlipbookHandle | null>(null);
+  const mobile = useMobileReader();
+  const [readMode, setReadMode] = useState(false);
+  const [turnDirection, setTurnDirection] = useState<'forward' | 'backward'>('forward');
+  const mobileReader = mobile && readMode;
+  const { printing, print } = usePrintDeck();
   const stageContainerRef = useRef<HTMLDivElement | null>(null);
   const appShellRef = useRef<HTMLDivElement | null>(null);
 
   const [pageIndex, setPageIndex] = useState(0);
+  const readerRef = useReaderTables(pageIndex, mobileReader);
   const [zoom, setZoom] = useState(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [tocOpen, setTocOpen] = useState(false);
@@ -44,7 +53,7 @@ export default function App() {
       : { width: 460, height: 650, isPortrait: false }
   );
 
-  // Resize observer keeps A4 book aspect exact across desktop & mobile
+  // Resize only the visible A4 spread, including when switching reading modes.
   useEffect(() => {
     const updateSize = () => {
       const container = stageContainerRef.current;
@@ -68,7 +77,7 @@ export default function App() {
       ro.disconnect();
       window.removeEventListener('resize', updateSize);
     };
-  }, []);
+  }, [mobile, readMode]);
 
   // Track native fullscreen changes
   useEffect(() => {
@@ -79,19 +88,45 @@ export default function App() {
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
+  const singlePage = mobile || dimensions.isPortrait;
+
+  // Update directly from the latest page index; rapid clicks never queue animations.
   const handleJumpToPage = useCallback((pageNumber: number) => {
-    const clamped = Math.max(1, Math.min(TOTAL_PAGES, pageNumber));
-    viewerRef.current?.flipToPage(clamped);
-    setPageIndex(clamped - 1);
-  }, []);
+    setTurnDirection(pageNumber - 1 >= pageIndex ? 'forward' : 'backward');
+    setPageIndex(Math.max(0, Math.min(TOTAL_PAGES - 1, pageNumber - 1)));
+  }, [pageIndex]);
 
   const handlePrev = useCallback(() => {
-    viewerRef.current?.flipPrev();
-  }, []);
+    setTurnDirection('backward');
+    setPageIndex(page => stepPageIndex(page, -1, TOTAL_PAGES, singlePage));
+  }, [singlePage]);
 
   const handleNext = useCallback(() => {
-    viewerRef.current?.flipNext();
+    setTurnDirection('forward');
+    setPageIndex(page => stepPageIndex(page, 1, TOTAL_PAGES, singlePage));
+  }, [singlePage]);
+
+  // Support natural touch swipes without hijacking vertical scroll or wide tables.
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const handleTouchStart = useCallback((event: React.TouchEvent<HTMLElement>) => {
+    touchStart.current = null;
+    if (event.touches.length !== 1 ||
+        (event.target instanceof Element && event.target.closest('a, button, input, select, textarea, [data-horizontal-scroll], table'))) return;
+    const touch = event.touches[0];
+    touchStart.current = { x: touch.clientX, y: touch.clientY };
   }, []);
+
+  const handleTouchEnd = useCallback((event: React.TouchEvent<HTMLElement>) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || event.changedTouches.length !== 1) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx < 0) handleNext();
+    else handlePrev();
+  }, [handleNext, handlePrev]);
 
   const handleZoomIn = useCallback(() => {
     setZoom((z) => clampZoom(z + ZOOM_STEP));
@@ -105,9 +140,7 @@ export default function App() {
     setZoom(1);
   }, []);
 
-  const handlePrint = useCallback(() => {
-    window.print();
-  }, []);
+
 
   const handleToggleFullscreen = useCallback(async () => {
     const el = appShellRef.current ?? document.documentElement;
@@ -134,7 +167,7 @@ export default function App() {
         setThumbsOpen(false);
         return;
       }
-      if (tocOpen || thumbsOpen) return;
+      if (tocOpen || thumbsOpen || (e.target instanceof Element && e.target.closest('[data-horizontal-scroll]'))) return;
 
       if (e.key === 'ArrowRight') {
         e.preventDefault();
@@ -165,9 +198,9 @@ export default function App() {
   }, [tocOpen, thumbsOpen, handleNext, handlePrev, handleJumpToPage, handleZoomIn, handleZoomOut, handleZoomReset]);
 
   const currentPageNumber = pageIndex + 1;
-  const spreadLabel = computeSpreadLabel(pageIndex, TOTAL_PAGES, dimensions.isPortrait);
-  const canGoPrev = pageIndex > 0;
-  const canGoNext = pageIndex < TOTAL_PAGES - 1;
+  const spreadLabel = computeSpreadLabel(pageIndex, TOTAL_PAGES, singlePage);
+  const canGoPrev = stepPageIndex(pageIndex, -1, TOTAL_PAGES, singlePage) !== pageIndex;
+  const canGoNext = stepPageIndex(pageIndex, 1, TOTAL_PAGES, singlePage) !== pageIndex;
   const currentMeta = CATALOGUE_PAGES[pageIndex] ?? CATALOGUE_PAGES[0];
 
   // Print scale maps 630px logical width cleanly to 210mm (~793.7px @ 96dpi)
@@ -179,7 +212,7 @@ export default function App() {
       className="h-full w-full flex flex-col overflow-hidden studio-desk-bg text-[#092653]"
     >
       {/* TOP BAR (strict 3-zone contract: Brand Wordmark | 4 clean links | 1 primary action) */}
-      <header className="gv-no-print shrink-0 h-14 px-4 sm:px-6 lg:px-8 bg-white/95 backdrop-blur-sm border-b border-[#092653]/12 flex items-center justify-between gap-4 sm:gap-8 z-30">
+      <header className="gv-no-print shrink-0 h-14 px-2 sm:px-6 lg:px-8 bg-white/95 border-b border-[#092653]/12 flex items-center justify-between gap-1 sm:gap-8 z-30">
         {/* Zone 1: Single-line brand wordmark */}
         <button
           type="button"
@@ -230,7 +263,7 @@ export default function App() {
             type="button"
             onClick={() => setTocOpen(true)}
             aria-label="Open table of contents"
-            className="md:hidden w-10 h-10 flex items-center justify-center text-[#092653] hover:bg-[#092653]/6 cursor-pointer"
+            className="md:hidden w-11 h-11 flex items-center justify-center text-[#092653] hover:bg-[#092653]/6 cursor-pointer"
           >
             <List className="w-5 h-5" />
           </button>
@@ -238,28 +271,37 @@ export default function App() {
             type="button"
             onClick={() => setThumbsOpen(true)}
             aria-label="Open page thumbnails"
-            className="md:hidden w-10 h-10 flex items-center justify-center text-[#092653] hover:bg-[#092653]/6 cursor-pointer"
+            className="md:hidden w-11 h-11 flex items-center justify-center text-[#092653] hover:bg-[#092653]/6 cursor-pointer"
           >
             <LayoutGrid className="w-5 h-5" />
           </button>
           <button
             type="button"
-            onClick={handlePrint}
-            className="px-3.5 sm:px-4 py-2 bg-[#092653] text-white text-[12px] font-display font-bold tracking-[0.04em] hover:bg-[#142D4E] transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+            onClick={() => void print()}
+            aria-label="Print or save PDF"
+            className="w-11 h-11 justify-center sm:w-auto sm:h-auto px-2.5 sm:px-4 py-2 bg-[#092653] text-white text-[12px] font-display font-bold tracking-[0.04em] hover:bg-[#142D4E] transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5 text-[#8BD93B]" />
-            <span>Print / PDF</span>
+            <span className="hidden sm:inline">Print / PDF</span>
           </button>
         </div>
       </header>
 
-      {/* MAIN INTERACTIVE 3D FLIPBOOK STAGE */}
+      {mobileReader ? (
+        <main ref={stageContainerRef} className="gv-no-print order-2 lg:order-none flex-1 min-h-0 flex flex-col"
+          onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}
+          onTouchCancel={() => { touchStart.current = null; }}>
+          <div key={pageIndex} ref={readerRef} className="mobile-reader" aria-label={currentMeta.label} data-page-number={currentPageNumber}>
+            <CataloguePageRenderer pageNumber={currentPageNumber} onNavigate={handleJumpToPage} />
+          </div>
+        </main>
+      ) : (
       <main
         ref={stageContainerRef}
-        className={`gv-no-print flex-1 relative flex items-center justify-center ${
+        className={`gv-no-print order-2 lg:order-none flex-1 min-h-0 relative flex items-center justify-center ${
           zoom > 1 ? 'overflow-auto' : 'overflow-hidden'
         } px-3 sm:px-8 py-3`}
-        aria-label={`${BRAND_INFO.name} interactive 3D catalogue flipbook`}
+        aria-label={`${BRAND_INFO.name} interactive catalogue reader`}
       >
         {/* Left Floating Turn Arrow */}
         <button
@@ -267,7 +309,7 @@ export default function App() {
           onClick={handlePrev}
           disabled={!canGoPrev}
           aria-label="Previous page"
-          className={`flex absolute left-1 sm:left-4 lg:left-7 top-1/2 -translate-y-1/2 z-20 w-8 h-12 sm:w-12 sm:h-12 items-center justify-center bg-white/95 backdrop-blur-sm border border-[#092653]/18 shadow-md transition-all cursor-pointer ${
+          className={`hidden lg:flex absolute left-1 sm:left-4 lg:left-7 top-1/2 -translate-y-1/2 z-20 w-8 h-12 sm:w-12 sm:h-12 items-center justify-center bg-white/95 border border-[#092653]/18 shadow-md transition-all cursor-pointer ${
             canGoPrev
               ? 'text-[#092653] sm:hover:bg-[#092653] sm:hover:text-white sm:hover:border-[#092653] active:bg-[#092653] active:text-white'
               : 'text-[#94A3B8] opacity-35 cursor-not-allowed'
@@ -276,29 +318,17 @@ export default function App() {
           <ChevronLeft className="w-5 h-5" />
         </button>
 
-        {/* Genuine 3D Page-Flip Engine */}
-        <div
-          className="transition-transform duration-300 ease-out flex items-center justify-center"
-          style={{
-            transform:
-              !dimensions.isPortrait && pageIndex === 0
-                ? `translateX(-${Math.round((dimensions.width * zoom) / 2)}px)`
-                : !dimensions.isPortrait && pageIndex === TOTAL_PAGES - 1
-                ? `translateX(${Math.round((dimensions.width * zoom) / 2)}px)`
-                : 'translateX(0px)',
-          }}
-        >
-          <FlipbookViewer
-            key={dimensions.isPortrait ? 'portrait' : 'spread'}
-            ref={viewerRef}
-            isPortrait={dimensions.isPortrait}
-            fitScale={dimensions.width / PAGE_WIDTH}
-            initialPageIndex={pageIndex}
-            zoom={zoom}
-            onPageChange={setPageIndex}
-            onNavigateRequest={handleJumpToPage}
-          />
-        </div>
+        {/* Render only the current spread for fast, predictable page turns. */}
+        <FlipbookViewer
+          isPortrait={singlePage}
+          turnDirection={turnDirection}
+          fitScale={dimensions.width / PAGE_WIDTH}
+          pageIndex={pageIndex}
+          zoom={zoom}
+          onNavigateRequest={handleJumpToPage}
+          onPrevious={handlePrev}
+          onNext={handleNext}
+        />
 
         {/* Right Floating Turn Arrow */}
         <button
@@ -306,7 +336,7 @@ export default function App() {
           onClick={handleNext}
           disabled={!canGoNext}
           aria-label="Next page"
-          className={`flex absolute right-1 sm:right-4 lg:right-7 top-1/2 -translate-y-1/2 z-20 w-8 h-12 sm:w-12 sm:h-12 items-center justify-center bg-white/95 backdrop-blur-sm border border-[#092653]/18 shadow-md transition-all cursor-pointer ${
+          className={`hidden lg:flex absolute right-1 sm:right-4 lg:right-7 top-1/2 -translate-y-1/2 z-20 w-8 h-12 sm:w-12 sm:h-12 items-center justify-center bg-white/95 border border-[#092653]/18 shadow-md transition-all cursor-pointer ${
             canGoNext
               ? 'text-[#092653] sm:hover:bg-[#092653] sm:hover:text-white sm:hover:border-[#092653] active:bg-[#092653] active:text-white'
               : 'text-[#94A3B8] opacity-35 cursor-not-allowed'
@@ -316,8 +346,10 @@ export default function App() {
         </button>
       </main>
 
+      )}
+
       {/* BOTTOM READING TOOLBAR (compact single row, mobile-friendly touch targets) */}
-      <footer className="gv-no-print shrink-0 h-13 px-3 sm:px-6 bg-white/95 backdrop-blur-sm border-t border-[#092653]/12 flex items-center justify-between gap-2 sm:gap-4 z-30">
+      <footer className="gv-no-print order-1 lg:order-none shrink-0 h-13 px-1.5 sm:px-6 bg-white/95 border-t border-[#092653]/12 flex items-center justify-between gap-2 sm:gap-4 z-30">
         {/* Left: Return to Cover & Active Chapter label */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
@@ -325,9 +357,14 @@ export default function App() {
             onClick={() => handleJumpToPage(1)}
             disabled={pageIndex === 0}
             aria-label="Return to cover"
-            className="w-10 h-10 flex items-center justify-center text-[#092653] hover:bg-[#092653]/6 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
+            className="w-10 h-10 hidden lg:flex items-center justify-center text-[#092653] hover:bg-[#092653]/6 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
           >
             <Home className="w-4 h-4" />
+          </button>
+          <button type="button" onClick={() => setReadMode(value => !value)}
+            aria-label={readMode ? 'Switch to book view' : 'Switch to reading view'}
+            className="lg:hidden h-11 px-2 border border-[#092653]/15 text-[11px] font-semibold text-[#092653]">
+            {readMode ? 'Book' : 'Read'}
           </button>
           <span className="hidden lg:inline-block text-[12px] font-medium text-[#5A6B82] truncate">
             {currentMeta.label}
@@ -341,15 +378,16 @@ export default function App() {
             onClick={handlePrev}
             disabled={!canGoPrev}
             aria-label="Turn to previous page"
-            className="hidden sm:flex w-10 h-10 items-center justify-center text-[#092653] hover:bg-[#092653]/8 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="flex min-w-10 h-11 items-center justify-center gap-0.5 px-1 text-[#092653] hover:bg-[#092653]/8 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
-            <ChevronLeft className="w-5 h-5" />
+            <ChevronLeft className="w-4 h-4" />
+            <span className="text-[11px] font-semibold lg:hidden">Prev</span>
           </button>
 
           <div
             data-testid="page-indicator"
             aria-live="polite"
-            className="min-w-[82px] sm:min-w-[100px] text-center font-mono text-[12px] font-semibold tabular-nums text-[#092653]"
+            className="min-w-[65px] sm:min-w-[100px] text-center font-mono text-[12px] font-semibold tabular-nums text-[#092653]"
           >
             {spreadLabel}
           </div>
@@ -359,15 +397,16 @@ export default function App() {
             onClick={handleNext}
             disabled={!canGoNext}
             aria-label="Turn to next page"
-            className="hidden sm:flex w-10 h-10 items-center justify-center text-[#092653] hover:bg-[#092653]/8 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="flex min-w-10 h-11 items-center justify-center gap-0.5 px-1 text-[#092653] hover:bg-[#092653]/8 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
-            <ChevronRight className="w-5 h-5" />
+            <span className="text-[11px] font-semibold lg:hidden">Next</span>
+            <ChevronRight className="w-4 h-4" />
           </button>
         </div>
 
         {/* Right: Zoom & Fullscreen Controls */}
         <div className="flex items-center gap-1 shrink-0">
-          <div className="hidden sm:flex items-center gap-0.5 mr-1">
+          <div className="hidden lg:flex items-center gap-0.5 mr-1">
             <button
               type="button"
               onClick={handleZoomOut}
@@ -431,13 +470,13 @@ export default function App() {
       <ThumbnailsDrawer
         open={thumbsOpen}
         currentPageNumber={currentPageNumber}
-        isPortrait={dimensions.isPortrait}
+        isPortrait={mobile || dimensions.isPortrait}
         onClose={() => setThumbsOpen(false)}
         onSelectPage={handleJumpToPage}
       />
 
       {/* DEDICATED A4 PRINT / PDF EXPORT DECK (rendered only when printing) */}
-      <div className="gv-print-deck" aria-hidden="true">
+      {printing && <div id="catalogue-print" className="gv-print-deck" aria-hidden="true">
         {Array.from({ length: TOTAL_PAGES }).map((_, idx) => (
           <div key={idx} className="gv-print-page">
             <div
@@ -452,7 +491,7 @@ export default function App() {
             </div>
           </div>
         ))}
-      </div>
+      </div>}
     </div>
   );
 }

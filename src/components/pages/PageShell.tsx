@@ -155,6 +155,8 @@ export const StudioPhoto: React.FC<StudioPhotoProps> = ({
       {!failed ? (
         <img
           src={src}
+          loading="lazy"
+          decoding="async"
           alt={alt}
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}

@@ -13,7 +13,7 @@ export interface BookDimensions {
 }
 
 /**
- * Computes optimal single-page A4 dimensions for the StPageFlip viewer.
+ * Computes optimal single-page A4 dimensions for the responsive reader.
  * Desktop displays a 2-page spread when viewport width >= 880px.
  * Mobile and narrow tablets display a single portrait A4 page.
  */
@@ -22,12 +22,12 @@ export function computeBookDimensions(
   containerHeight: number
 ): BookDimensions {
   const safeWidth = Math.max(containerWidth, 300);
-  const safeHeight = Math.max(containerHeight, 400);
+  const safeHeight = Math.max(containerHeight, 1);
   const isPortrait = safeWidth < 900;
 
   if (isPortrait) {
     const maxW = Math.min(safeWidth - (safeWidth < 640 ? 58 : 28), 520);
-    const maxH = Math.max(safeHeight - 24, 380);
+    const maxH = Math.max(safeHeight - 24, 1);
     let width = maxW;
     let height = width / A4_RATIO;
     if (height > maxH) {
@@ -44,7 +44,7 @@ export function computeBookDimensions(
   // Two-page spread on desktop: leave comfortable side space for arrow buttons
   const availableSpreadWidth = Math.max(safeWidth - 136, 560);
   const maxPageWidthByWidth = availableSpreadWidth / 2;
-  const maxPageHeight = Math.max(safeHeight - 36, 460);
+  const maxPageHeight = Math.max(safeHeight - 36, 1);
 
   let height = maxPageHeight;
   let width = height * A4_RATIO;
@@ -78,8 +78,28 @@ export function padPageNumber(pageNumber: number): string {
 
 /**
  * Returns a human-friendly label for the currently visible page or spread.
- * Page index is 0-based (StPageFlip convention).
+ * Page index is 0-based.
  */
+// Cover and back cover stand alone; inside spreads contain even/odd pages.
+export function getVisiblePageNumbers(
+  pageIndex: number, totalPages: number, isPortrait: boolean
+): number[] {
+  const current = Math.max(1, Math.min(totalPages, pageIndex + 1));
+  if (isPortrait || current === 1 || current === totalPages) return [current];
+  const left = current % 2 === 0 ? current : current - 1;
+  return left + 1 < totalPages ? [left, left + 1] : [left];
+}
+
+// Use visible spread boundaries to move once per click, even after a direct jump.
+export function stepPageIndex(
+  pageIndex: number, direction: -1 | 1, totalPages: number, isPortrait: boolean
+): number {
+  const pages = getVisiblePageNumbers(pageIndex, totalPages, isPortrait);
+  const target = direction === 1 ? pages[pages.length - 1] + 1 : pages[0] - 1;
+  if (target < 1 || target > totalPages) return pageIndex;
+  return getVisiblePageNumbers(target - 1, totalPages, isPortrait)[0] - 1;
+}
+
 export function computeSpreadLabel(
   pageIndex: number,
   totalPages: number,

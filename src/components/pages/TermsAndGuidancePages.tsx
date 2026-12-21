@@ -15,7 +15,7 @@ import {
 import { findRecommendation } from '../../utils/flipbook';
 import { LogoMark, PageCanvas, StudioPhoto } from './PageShell';
 
-const BACK_COVER_PHOTO = '/src/assets/images/genvibe_back_cover_1797688141881.jpg';
+import BACK_COVER_PHOTO from '../../assets/images/genvibe_back_cover_1797688141881.webp';
 
 /**
  * PAGE 17 — ONE-TIME DEVELOPMENT PAYMENT TERMS
@@ -38,8 +38,8 @@ export const Page17PaymentTerms: React.FC = () => (
         </p>
       </div>
 
-      {/* Visual Proportional Split Bar */}
-      <div className="my-3">
+      {/* Visual Proportional Split Bar (milestone cards replace it in mobile reading mode) */}
+      <div className="mobile-print-chart my-3">
         <div className="flex h-[54px] w-full overflow-hidden border border-[#092653]/15">
           <div className="w-[50%] bg-[#092653] text-white flex items-center justify-between px-4">
             <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8BD93B]">

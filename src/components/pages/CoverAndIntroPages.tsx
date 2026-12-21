@@ -8,7 +8,7 @@ interface NavProps {
   interactive?: boolean;
 }
 
-const COVER_HERO_SRC = '/src/assets/images/genvibe_cover_hero_1797687759455.jpg';
+import COVER_HERO_SRC from '../../assets/images/genvibe_cover_hero_1797687759455.webp';
 
 /**
  * PAGE 01 — FRONT COVER
@@ -77,6 +77,8 @@ export const Page01Cover: React.FC = () => {
           {!heroError ? (
             <img
               src={COVER_HERO_SRC}
+              decoding="async"
+              fetchPriority="high"
               alt="Minimalist architectural design studio desk with sleek display showing a clean navy and green digital interface"
               referrerPolicy="no-referrer"
               onError={() => setHeroError(true)}
@@ -187,7 +189,7 @@ export const Page02Intro: React.FC<NavProps> = ({ onNavigate, interactive = true
                 </span>
               )}
             </div>
-            <div className="w-[92px] h-[92px] shrink-0 bg-[#092653] p-3.5 flex flex-col justify-between text-white">
+            <div className="mobile-model-badge w-[92px] h-[92px] shrink-0 bg-[#092653] p-3.5 flex flex-col justify-between text-white">
               <span className="font-mono text-[9.5px] text-[#8BD93B]">OWN</span>
               <div>
                 <div className="h-[3px] w-full bg-[#62C900] mb-1.5" />
@@ -229,7 +231,7 @@ export const Page02Intro: React.FC<NavProps> = ({ onNavigate, interactive = true
                 </span>
               )}
             </div>
-            <div className="w-[92px] h-[92px] shrink-0 bg-[#142D4E] border border-white/15 p-3.5 flex flex-col justify-between">
+            <div className="mobile-model-badge w-[92px] h-[92px] shrink-0 bg-[#142D4E] border border-white/15 p-3.5 flex flex-col justify-between">
               <span className="font-mono text-[9.5px] text-[#8BD93B]">MONTHLY</span>
               <div>
                 <div className="flex gap-1 mb-1.5">

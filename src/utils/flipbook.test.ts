@@ -21,6 +21,8 @@ import {
   clampZoom,
   computeBookDimensions,
   computeSpreadLabel,
+  getVisiblePageNumbers,
+  stepPageIndex,
   findRecommendation,
   groupTocSections,
 } from './flipbook';
@@ -35,12 +37,12 @@ test('catalogue page sequence covers 24 consecutive pages', () => {
 
 test('development packages preserve exact commercial pricing', () => {
   assert.equal(DEVELOPMENT_PACKAGES.length, 4);
-  assert.equal(DEVELOPMENT_PACKAGES[0].sriLankaPrice, 'LKR 45,000–65,000');
-  assert.equal(DEVELOPMENT_PACKAGES[0].internationalPrice, 'USD 299–449');
-  assert.equal(DEVELOPMENT_PACKAGES[1].sriLankaPrice, 'LKR 85,000–150,000');
-  assert.equal(DEVELOPMENT_PACKAGES[1].internationalPrice, 'USD 599–999');
-  assert.equal(DEVELOPMENT_PACKAGES[2].sriLankaPrice, 'LKR 175,000–350,000');
-  assert.equal(DEVELOPMENT_PACKAGES[2].internationalPrice, 'USD 1,499–2,999');
+  assert.equal(DEVELOPMENT_PACKAGES[0].sriLankaPrice, 'From LKR 45,000');
+  assert.equal(DEVELOPMENT_PACKAGES[0].internationalPrice, 'From USD 299');
+  assert.equal(DEVELOPMENT_PACKAGES[1].sriLankaPrice, 'From LKR 85,000');
+  assert.equal(DEVELOPMENT_PACKAGES[1].internationalPrice, 'From USD 599');
+  assert.equal(DEVELOPMENT_PACKAGES[2].sriLankaPrice, 'From LKR 175,000');
+  assert.equal(DEVELOPMENT_PACKAGES[2].internationalPrice, 'From USD 1,499');
   assert.equal(DEVELOPMENT_PACKAGES[3].sriLankaPrice, 'LKR 350,000+');
   assert.equal(DEVELOPMENT_PACKAGES[3].internationalPrice, 'USD 3,000+');
 });
@@ -121,4 +123,28 @@ test('clampZoom, findRecommendation, and groupTocSections behave properly', () =
   const sections = groupTocSections();
   assert.ok(sections.length >= 6);
   assert.equal(sections[0].section, 'Publication');
+});
+
+test('reader renders at most two pages and handles rapid forward/backward turns', () => {
+  assert.deepEqual(getVisiblePageNumbers(0, 24, false), [1]);
+  assert.deepEqual(getVisiblePageNumbers(2, 24, false), [2, 3]);
+  assert.deepEqual(getVisiblePageNumbers(23, 24, false), [24]);
+  assert.deepEqual(getVisiblePageNumbers(9, 24, true), [10]);
+  let index = 0;
+  const forward = [index];
+  for (let i = 0; i < 20; i++) {
+    const next = stepPageIndex(index, 1, 24, false);
+    if (next === index) break;
+    index = next;
+    forward.push(index);
+  }
+  assert.deepEqual(forward, [0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23]);
+  for (let i = forward.length - 2; i >= 0; i--) {
+    index = stepPageIndex(index, -1, 24, false);
+    assert.equal(index, forward[i]);
+  }
+  assert.equal(stepPageIndex(2, 1, 24, false), 3);
+  assert.equal(stepPageIndex(2, -1, 24, false), 0);
+  assert.equal(stepPageIndex(22, 1, 24, true), 23);
+  assert.equal(stepPageIndex(23, 1, 24, true), 23);
 });

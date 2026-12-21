@@ -36,11 +36,7 @@
     radial-gradient(ellipse at 50% 35%, rgba(255, 255, 255, 0.72) 0%, rgba(230, 235, 227, 0.94) 68%, rgba(214, 222, 211, 0.98) 100%);
 }
 
-/* StPageFlip realistic book surfaces & shadows */
-.gv-flipbook-wrapper {
-  perspective: 2200px;
-}
-
+/* Lightweight book surfaces and shadows */
 .gv-page-sheet {
   background-color: #ffffff;
   color: #092653;
@@ -50,7 +46,7 @@
   -webkit-backface-visibility: hidden;
 }
 
-.gv-page-sheet.stf__item {
+.gv-page-sheet {
   box-shadow: inset 0 0 0 1px rgba(9, 38, 83, 0.06);
 }
 
@@ -92,8 +88,7 @@
 
 /* Physical stacked paper edges under the open spread */
 .gv-book-stack-shadow {
-  filter: drop-shadow(0 28px 46px rgba(9, 38, 83, 0.22))
-          drop-shadow(0 8px 18px rgba(9, 38, 83, 0.12));
+  box-shadow: 0 18px 36px rgba(9, 38, 83, 0.16), 0 4px 10px rgba(9, 38, 83, 0.10);
 }
 
 /* Subtle paper tooth overlay for editorial realism */
@@ -171,4 +166,155 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Reflow the same authored catalogue pages in the mobile reader.
+   The original A4 art and print layouts are outside this scope. */
+.mobile-reader {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 12px;
+  background: #e8ede6;
+}
+.mobile-reader article {
+  width: 100% !important;
+  max-width: 640px;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  margin: 0 auto;
+  box-shadow: 0 4px 15px #09265318;
+  line-height: 1.55;
+}
+.mobile-reader article > header,
+.mobile-reader article > footer {
+  position: static !important;
+  display: flex;
+  flex-wrap: wrap;
+  padding: 14px 16px !important;
+  gap: 8px;
+}
+.mobile-reader article > div,
+.mobile-reader article .h-full {
+  height: auto !important;
+  min-height: 0 !important;
+}
+.mobile-reader article > div {
+  padding-top: 16px !important;
+  padding-bottom: 16px !important;
+}
+.mobile-reader article :is([class*="px-10"], [class*="px-11"], [class*="px-12"], [class*="px-9"], [class*="px-8"]) {
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+}
+.mobile-reader article :is(.grid, [class*="grid-cols-"]) {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 12px;
+}
+.mobile-reader article [class*="col-span-"] { grid-column: 1 / -1 !important; }
+.mobile-reader article :is(.flex, .inline-flex):not(.flex-col) { flex-wrap: wrap; }
+.mobile-reader article .flex-col { gap: 10px; }
+.mobile-reader article :is(p, li, td, th, span, a, button, label) {
+  overflow-wrap: anywhere;
+  white-space: normal !important;
+}
+.mobile-reader article :is(p, li, td, th):not([class*="text-[2"]):not([class*="text-[3"]):not([class*="text-[4"]) {
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+}
+.mobile-reader article :is(span, button, a, label):is([class*="text-[6"], [class*="text-[7"], [class*="text-[8"], [class*="text-[9"], [class*="text-[10"], [class*="text-[11"], [class*="text-[12"]) {
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+}
+.mobile-reader article :is(h1,h2,h3,h4) { line-height: 1.2 !important; overflow-wrap: anywhere; }
+.mobile-reader article h1 { font-size: clamp(30px, 8vw, 40px) !important; }
+.mobile-reader article h2 { font-size: clamp(24px, 6vw, 32px) !important; }
+.mobile-reader article h3 { font-size: 19px !important; }
+.mobile-reader article :is(img, svg, video) { max-width: 100%; }
+.mobile-reader article :is([class*="max-w-"], [class*="w-["]) { max-width: 100%; }
+.mobile-reader article div:has(> table) { overflow-x: auto !important; max-width: 100%; }
+.mobile-reader article table { width: 100%; }
+.mobile-reader article table:has(tr > :nth-child(4)) { min-width: 680px; }
+.mobile-reader article :is(td, th) { padding: 8px !important; }
+.mobile-reader article button { min-height: 40px; }
+.mobile-reader article :is(a, button):focus-visible { outline: 2px solid #1465c0; outline-offset: 2px; }
+.mobile-reader article .truncate { overflow: visible; text-overflow: clip; white-space: normal; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+.mobile-reader article > div.h-full { padding-top: 16px !important; padding-bottom: 16px !important; }
+.mobile-reader article .text-\[9px\] { letter-spacing: .08em; }
+
+/* Wider columns prevent awkward word breaks, while the table itself can scroll. */
+.mobile-reader article table :is(td, th) { overflow-wrap: normal; word-break: normal; }
+.mobile-reader article table:has(tr > :nth-child(6)) { min-width: 840px; }
+.mobile-reader article div[data-horizontal-scroll]::before {
+  content: "Scroll sideways to see all columns";
+  display: block;
+  position: sticky;
+  left: 0;
+  padding: 8px;
+  color: #37536d;
+  background: #f3f8ff;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 600;
+  border-bottom: 1px solid #09265320;
+}
+.mobile-reader article div[data-horizontal-scroll]:focus-visible { outline: 2px solid #1465c0; outline-offset: 2px; }
+.mobile-reader article .mobile-cover-mark { display: none; }
+.mobile-reader article > header > div { flex-wrap: wrap; }
+
+.mobile-reader article .mobile-model-badge { width: auto !important; min-width: 126px; height: auto !important; min-height: 92px; }
+
+.mobile-reader article .mobile-print-chart { display: none; }
+
+/* A short, compositor-friendly book turn on the incoming leaf only.
+   Navigation never waits for the animation and reduced-motion users skip it. */
+@keyframes gv-leaf-forward {
+  from { transform: perspective(1400px) rotateY(-26deg); opacity: 0.92; }
+  to { transform: perspective(1400px) rotateY(0); opacity: 1; }
+}
+@keyframes gv-leaf-backward {
+  from { transform: perspective(1400px) rotateY(26deg); opacity: 0.92; }
+  to { transform: perspective(1400px) rotateY(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gv-turn-forward > .gv-page-left,
+  .gv-turn-forward > .gv-page-cover {
+    transform-origin: right center;
+    animation: gv-leaf-forward 240ms ease-out;
+  }
+  .gv-turn-backward > .gv-page-right,
+  .gv-turn-backward > .gv-page-cover {
+    transform-origin: left center;
+    animation: gv-leaf-backward 240ms ease-out;
+  }
+}
+
+/* Drag the actual leaf, with one adjacent page revealed beneath it.
+   Keep native vertical scrolling, pinch-zoom and interactive links available. */
+.gv-book-draggable {
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gv-book-draggable[data-dragging="true"] { cursor: grabbing; }
+.gv-book-draggable > [data-page-number] { position: relative; z-index: 1; }
+.gv-drag-underpage { position: absolute; z-index: 0; overflow: hidden; pointer-events: none; background: white; }
+.gv-book-draggable > [data-drag-leaf] {
+  z-index: 2;
+  animation: none !important;
+  transform-origin: var(--gv-drag-origin, center center);
+  transform: perspective(1400px) rotateY(var(--gv-drag-angle, 0deg));
+  will-change: transform;
+  backface-visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gv-book-draggable > [data-drag-leaf] { transform: none; }
 }
