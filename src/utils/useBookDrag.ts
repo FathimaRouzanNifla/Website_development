@@ -11,6 +11,7 @@ type Drag = {
   direction?: Direction;
   progress: number;
   vertical: boolean;
+  corner: Direction | null;
 };
 
 // A short vertical movement is not a page turn. Require a deliberate horizontal drag.
@@ -123,6 +124,29 @@ export function useBookDrag({ canGoNext, canGoPrev, onNext, onPrevious }: BookDr
     };
   }, []);
 
+  // Set touch-action before contact. A fitted phone page has nothing to scroll,
+  // so the browser can leave diagonal pulls to us while retaining pinch zoom.
+  useLayoutEffect(() => {
+    const book = stage.current;
+    if (!book) return;
+    const update = () => {
+      let panel = book.parentElement;
+      while (panel && !/auto|scroll|hidden/.test(getComputedStyle(panel).overflowY)) {
+        panel = panel.parentElement;
+      }
+      const bounds = book.getBoundingClientRect();
+      const fits = bounds.height <= (panel?.clientHeight ?? window.innerHeight) + 1 &&
+        bounds.width <= (panel?.clientWidth ?? window.innerWidth) + 1;
+      book.style.touchAction = fits && window.matchMedia('(max-width: 1023px)').matches
+        ? 'pinch-zoom' : 'pan-y pinch-zoom';
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(book);
+    if (book.parentElement) observer.observe(book.parentElement);
+    return () => observer.disconnect();
+  });
+
   // Buttons and keyboard use the outgoing page React has just detached.
   // It stays inert during the turn and is discarded immediately afterwards.
   useLayoutEffect(() => {
@@ -160,7 +184,12 @@ export function useBookDrag({ canGoNext, canGoPrev, onNext, onPrevious }: BookDr
     const book = event.currentTarget;
     const rect = book.getBoundingClientRect();
     if (!rect.width || !rect.height || !previous.current.length) return;
-    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY,
+    // Reserve diagonal gestures for the outer corners of the physical page.
+    const inset = Math.min(82, rect.width * .22, rect.height * .2);
+    const nearEnd = Math.min(event.clientY - rect.top, rect.bottom - event.clientY) <= inset;
+    const corner = !nearEnd ? null : rect.right - event.clientX <= inset ? 'forward'
+      : event.clientX - rect.left <= inset ? 'backward' : null;
+    gesture.current = { corner, id: event.pointerId, x: event.clientX, y: event.clientY,
       width: rect.width / previous.current.length, origin: (event.clientY - rect.top) / rect.height,
       progress: 0, vertical: false };
     book.setPointerCapture(event.pointerId);
@@ -172,8 +201,13 @@ export function useBookDrag({ canGoNext, canGoPrev, onNext, onPrevious }: BookDr
     const dx = event.clientX - active.x;
     const dy = event.clientY - active.y;
     if (!active.direction) {
-      if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) active.vertical = true;
-      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)*1.15) return;
+      if (active.corner) {
+        const inward = active.corner === 'forward' ? -dx : dx;
+        if (inward < 4 || inward < Math.abs(dy) * .32) return;
+      } else {
+        if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) active.vertical = true;
+        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)*1.15) return;
+      }
       const forward = dx < 0;
       if (forward ? !canGoNext : !canGoPrev) return;
       active.direction = forward ? 'forward' : 'backward';
@@ -197,8 +231,13 @@ export function useBookDrag({ canGoNext, canGoPrev, onNext, onPrevious }: BookDr
     const active = gesture.current;
     if (!active || active.id !== event.pointerId) return;
     gesture.current = null;
+    const dx = event.clientX - active.x;
+    const dy = event.clientY - active.y;
+    const inward = active.corner === 'forward' ? -dx : dx;
+    const cornerTurn = inward >= Math.min(72, Math.max(34, active.width * .15)) &&
+      inward >= Math.abs(dy) * .4;
     const direction = cancelled || active.vertical ? null :
-      getDragDirection(event.clientX-active.x, event.clientY-active.y, active.width);
+      active.corner ? (cornerTurn ? active.corner : null) : getDragDirection(dx, dy, active.width);
     const commit = direction && (!active.direction || active.direction === direction) &&
       (direction === 'forward' ? canGoNext : canGoPrev);
     if (active.direction || commit) suppressClickUntil.current = Date.now() + 220;
