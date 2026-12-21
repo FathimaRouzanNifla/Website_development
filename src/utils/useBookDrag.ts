@@ -1,15 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent } from 'react';
 
 type Direction = 'forward' | 'backward';
-type Gesture = {
+type Drag = {
   id: number;
-  stage: HTMLDivElement;
   x: number;
   y: number;
   width: number;
-  direction: Direction | null;
-  leaf: HTMLElement | null;
+  origin: number;
+  direction?: Direction;
+  progress: number;
+  vertical: boolean;
 };
 
 // A short vertical movement is not a page turn. Require a deliberate horizontal drag.
@@ -26,123 +27,207 @@ interface BookDragOptions {
   onPrevious: () => void;
 }
 
-// Pointer capture keeps the leaf attached to the cursor even beyond the page edge.
-// Only the active leaf is transformed; parent state updates once per drag, not per frame.
+const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Clip one leaf along a bowed crease. The bright reverse side and cast shadow
+// move together, with the bend strongest near the corner the reader grabbed.
+function paper(leaf: HTMLElement, direction: Direction, origin: number) {
+  const forward = direction === 'forward';
+  const shade = document.createElement('div');
+  shade.ariaHidden = 'true';
+  shade.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden';
+  const roll = document.createElement('div');
+  roll.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+  shade.append(roll);
+  leaf.append(shade);
+  const previous = leaf.style.clipPath;
+  const point = (x: number, y: number) => (forward ? x : 100 - x) + '% ' + y + '%';
+
+  const draw = (p: number) => {
+    const bend = Math.sin(Math.PI * p);
+    const depth = Math.min(26 * bend, 70 * p);
+    const edge: string[] = [];
+    const back: string[] = [];
+    for (let i = 0; i <= 12; i++) {
+      const y = i / 12;
+      const offset = (origin - y) * (origin - 0.5) * 2;
+      const x = 100 * (1 - p) + bend * (41 * offset + 6 * y * (1 - y));
+      edge.push(point(x, 100 * y));
+      back.unshift(point(x - depth * Math.max(0, 1 - 1.3 * offset), 100 * y));
+    }
+    leaf.style.clipPath = 'polygon(' + [point(0, 0), ...edge, point(0, 100)].join(',') + ')';
+    roll.style.clipPath = 'polygon(' + [...edge, ...back].join(',') + ')';
+    // Project the shading onto the crease normal using the A4 height/width.
+    const slope = 82 * (origin - .5) * bend;
+    const angle = (forward ? 90 : 270) + (forward ? 1 : -1) * Math.atan(slope / 141.42) * 180 / Math.PI;
+    const span = 100 + Math.abs(slope);
+    const center = 100 * (1 - p) + slope * (origin - .5) + 1.5 * bend;
+    const stop = 50 + (center - 50) * 100 / span;
+    const width = depth * 100 / span;
+    roll.style.background = `linear-gradient(${angle}deg,#c2c6c8 ${stop-width}%,#f5f5f2 ${stop-width*.73}%,#fff ${stop-width*.42}%,#d7d9d7 ${stop-width*.11}%,#949da5 ${stop+2}%)`;
+    shade.style.background = `linear-gradient(${angle}deg,transparent ${stop-width-10}%,rgba(12,25,40,${bend*.25}) ${stop-width}%,transparent ${stop}%)`;
+  };
+  return { draw, remove() { shade.remove(); leaf.style.clipPath = previous; } };
+}
+
+// Use elapsed time so the turn duration stays consistent across refresh rates.
+function animate(from: number, to: number, draw: (p: number) => void, done: () => void) {
+  const start = performance.now();
+  const duration = 460 * Math.sqrt(Math.abs(to - from));
+  let frame = 0;
+  const tick = (now: number) => {
+    const t = duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1;
+    const ease = from === 0 ? t*t*(3-2*t) : 1 - (1-t)**3;
+    draw(from + (to - from) * ease);
+    if (t < 1) frame = requestAnimationFrame(tick);
+    else done();
+  };
+  frame = requestAnimationFrame(tick);
+  return () => cancelAnimationFrame(frame);
+}
+
 export function useBookDrag({ canGoNext, canGoPrev, onNext, onPrevious }: BookDragOptions) {
-  const gesture = useRef<Gesture | null>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const gesture = useRef<Drag | null>(null);
+  const previous = useRef<HTMLElement[]>([]);
+  const cleanup = useRef<(() => void) | null>(null);
+  const fold = useRef<ReturnType<typeof paper> | null>(null);
+  const skipTurn = useRef(false);
   const suppressClickUntil = useRef(0);
   const [dragDirection, setDragDirection] = useState<Direction | null>(null);
 
-  const clearLeaf = (active: Gesture) => {
-    active.leaf?.removeAttribute('data-drag-leaf');
-    active.leaf?.style.removeProperty('--gv-drag-angle');
-    active.leaf?.style.removeProperty('--gv-drag-origin');
-    active.leaf = null;
-    active.direction = null;
-    active.stage.removeAttribute('data-dragging');
-  };
-
-  const reset = () => {
+  // Cancel old frames before a rapid second turn, resize or switch to Read.
+  function clear() {
+    cleanup.current?.();
+    cleanup.current = null;
+    fold.current?.remove();
+    fold.current = null;
     const active = gesture.current;
     gesture.current = null;
-    if (active) {
-      clearLeaf(active);
-      if (active.stage.hasPointerCapture(active.id)) active.stage.releasePointerCapture(active.id);
+    const book = stage.current;
+    if (book) {
+      delete book.dataset.dragging;
+      if (active && book.hasPointerCapture(active.id)) book.releasePointerCapture(active.id);
     }
+  }
+  function reset() {
+    clear();
     setDragDirection(null);
-  };
-
-  useEffect(() => () => {
-    const active = gesture.current;
-    if (active) clearLeaf(active);
-    gesture.current = null;
+  }
+  useLayoutEffect(() => {
+    window.addEventListener('resize', reset);
+    return () => {
+      window.removeEventListener('resize', reset);
+      clear();
+      previous.current = [];
+    };
   }, []);
 
-  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    // Don't intercept links, controls, table scroll or multi-touch zoom.
-    if (!event.isPrimary) {
-      if (gesture.current) reset();
+  // Buttons and keyboard use the outgoing page React has just detached.
+  // It stays inert during the turn and is discarded immediately afterwards.
+  useLayoutEffect(() => {
+    const book = stage.current;
+    if (!book) return;
+    const pages = Array.from(book.querySelectorAll<HTMLElement>(':scope > [data-page-number]'));
+    const old = previous.current;
+    previous.current = pages;
+    for (const page of pages) page.style.animation = 'none';
+    if (!old.length || !pages.length || old[0] === pages[0]) return;
+    reset();
+    if (skipTurn.current || reduced()) {
+      skipTurn.current = false;
       return;
     }
+    const forward = Number(pages[0].dataset.pageNumber) > Number(old[0].dataset.pageNumber);
+    const leaf = old[forward ? old.length - 1 : 0];
+    if (leaf.isConnected) return;
+    leaf.inert = true;
+    leaf.removeAttribute('data-page-number');
+    Object.assign(leaf.style, { position: 'absolute', top: '0', zIndex: '3',
+      left: forward ? 'auto' : '0', right: forward ? '0' : 'auto', pointerEvents: 'none' });
+    book.append(leaf);
+    const turn = paper(leaf, forward ? 'forward' : 'backward', .94);
+    const stop = animate(0, 1, turn.draw, () => { leaf.remove(); cleanup.current = null; });
+    cleanup.current = () => { stop(); leaf.remove(); };
+  });
+
+  function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (!event.isPrimary) { reset(); return; }
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey ||
-      (event.target instanceof Element &&
-        event.target.closest('a,button,input,select,textarea,label,[role="button"],[contenteditable="true"],[data-horizontal-scroll]'))) return;
-    const stage = event.currentTarget;
-    const pages = stage.querySelectorAll<HTMLElement>(':scope > [data-page-number]');
-    if (!pages.length) return;
+      (event.target instanceof Element && event.target.closest(
+        'a,button,input,select,textarea,label,[role="button"],[contenteditable="true"],[data-horizontal-scroll]'))) return;
     reset();
-    gesture.current = {
-      id: event.pointerId,
-      stage,
-      x: event.clientX,
-      y: event.clientY,
-      width: stage.getBoundingClientRect().width / pages.length,
-      direction: null,
-      leaf: null,
+    const book = event.currentTarget;
+    const rect = book.getBoundingClientRect();
+    if (!rect.width || !rect.height || !previous.current.length) return;
+    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY,
+      width: rect.width / previous.current.length, origin: (event.clientY - rect.top) / rect.height,
+      progress: 0, vertical: false };
+    book.setPointerCapture(event.pointerId);
+  }
+
+  function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    const active = gesture.current;
+    if (!active || active.id !== event.pointerId || active.vertical) return;
+    const dx = event.clientX - active.x;
+    const dy = event.clientY - active.y;
+    if (!active.direction) {
+      if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) active.vertical = true;
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)*1.15) return;
+      const forward = dx < 0;
+      if (forward ? !canGoNext : !canGoPrev) return;
+      active.direction = forward ? 'forward' : 'backward';
+      if (reduced()) return;
+      const pages = previous.current;
+      fold.current = paper(pages[forward ? pages.length - 1 : 0], active.direction, active.origin);
+      event.currentTarget.dataset.dragging = 'true';
+      setDragDirection(active.direction);
+    }
+    active.progress = Math.min(.99, Math.max(0, (active.direction === 'forward' ? -dx : dx) / active.width));
+    if (!fold.current || cleanup.current) return;
+    const frame = requestAnimationFrame(() => {
+      cleanup.current = null;
+      fold.current?.draw(active.progress);
+    });
+    cleanup.current = () => cancelAnimationFrame(frame);
+  }
+
+  // A short drag returns to its starting edge. Never commit a cancelled touch.
+  function release(event: ReactPointerEvent<HTMLDivElement>, cancelled: boolean) {
+    const active = gesture.current;
+    if (!active || active.id !== event.pointerId) return;
+    gesture.current = null;
+    const direction = cancelled || active.vertical ? null :
+      getDragDirection(event.clientX-active.x, event.clientY-active.y, active.width);
+    const commit = direction && (!active.direction || active.direction === direction) &&
+      (direction === 'forward' ? canGoNext : canGoPrev);
+    if (active.direction || commit) suppressClickUntil.current = Date.now() + 220;
+    const turn = fold.current;
+    const finish = () => {
+      reset();
+      if (!commit) return;
+      skipTurn.current = !!turn;
+      if (direction === 'forward') onNext();
+      else onPrevious();
     };
-    stage.setPointerCapture(event.pointerId);
-  };
+    cleanup.current?.();
+    if (!turn || reduced()) { finish(); return; }
+    cleanup.current = animate(active.progress, commit ? 1 : 0, turn.draw, finish);
+  }
 
-  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const active = gesture.current;
-    if (!active || event.pointerId !== active.id) return;
-    const dx = event.clientX - active.x;
-    const dy = event.clientY - active.y;
-    if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.15) {
-      if (active.direction) { clearLeaf(active); setDragDirection(null); }
-      return;
-    }
-    const direction: Direction = dx < 0 ? 'forward' : 'backward';
-    if ((direction === 'forward' && !canGoNext) || (direction === 'backward' && !canGoPrev)) {
-      if (active.direction) { clearLeaf(active); setDragDirection(null); }
-      return;
-    }
-    if (active.direction !== direction) {
-      clearLeaf(active);
-      const leaves = active.stage.querySelectorAll<HTMLElement>(':scope > [data-page-number]');
-      active.leaf = direction === 'forward' ? leaves[leaves.length - 1] : leaves[0];
-      active.direction = direction;
-      active.stage.dataset.dragging = 'true';
-      active.leaf?.setAttribute('data-drag-leaf', '');
-      active.leaf?.style.setProperty('--gv-drag-origin', direction === 'forward' ? 'left center' : 'right center');
-      setDragDirection(direction);
-    }
-    // Angle is based on screen pixels so mouse and phone dragging feel consistent at any scale.
-    const progress = Math.min(1, Math.abs(dx) / Math.max(1, active.width * 0.72));
-    const angle = progress * (direction === 'forward' ? -78 : 78);
-    active.leaf?.style.setProperty('--gv-drag-angle', angle + 'deg');
-  };
-
-  const onPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const active = gesture.current;
-    if (!active || event.pointerId !== active.id) return;
-    const dx = event.clientX - active.x;
-    const dy = event.clientY - active.y;
-    const direction = getDragDirection(dx, dy, active.width);
-    if (active.direction || direction) suppressClickUntil.current = Date.now() + 220;
-    reset();
-    if (direction === 'forward' && canGoNext) onNext();
-    if (direction === 'backward' && canGoPrev) onPrevious();
-  };
-
-  const onPointerCancel = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (gesture.current?.id === event.pointerId) reset();
-  };
-
-  const onClickCapture = (event: ReactMouseEvent<HTMLDivElement>) => {
-    if (Date.now() < suppressClickUntil.current) {
+  function onClickCapture(event: ReactMouseEvent<HTMLDivElement>) {
+    if (event.detail && Date.now() < suppressClickUntil.current) {
       event.preventDefault();
       event.stopPropagation();
       suppressClickUntil.current = 0;
     }
-  };
+  }
 
-  return {
-    dragDirection,
-    dragHandlers: {
-      onPointerDown, onPointerMove, onPointerUp, onPointerCancel,
-      onLostPointerCapture: onPointerCancel, onClickCapture,
-      onDragStart: (event: React.DragEvent<HTMLDivElement>) => event.preventDefault(),
-    },
-  };
+  const cancel = (event: ReactPointerEvent<HTMLDivElement>) => release(event, true);
+  return { dragDirection, dragHandlers: {
+    ref: stage, onPointerDown, onPointerMove, onClickCapture,
+    onPointerUp: (event: ReactPointerEvent<HTMLDivElement>) => release(event, false),
+    onPointerCancel: cancel, onLostPointerCapture: cancel,
+    onDragStart: (event: React.DragEvent<HTMLDivElement>) => event.preventDefault(),
+  }};
 }
