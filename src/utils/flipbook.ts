@@ -22,12 +22,12 @@ export function computeBookDimensions(
   containerHeight: number
 ): BookDimensions {
   const safeWidth = Math.max(containerWidth, 300);
-  const safeHeight = Math.max(containerHeight, 400);
+  const safeHeight = Math.max(containerHeight, 1);
   const isPortrait = safeWidth < 900;
 
   if (isPortrait) {
     const maxW = Math.min(safeWidth - (safeWidth < 640 ? 58 : 28), 520);
-    const maxH = Math.max(safeHeight - 24, 380);
+    const maxH = Math.max(safeHeight - 24, 1);
     let width = maxW;
     let height = width / A4_RATIO;
     if (height > maxH) {
@@ -44,7 +44,7 @@ export function computeBookDimensions(
   // Two-page spread on desktop: leave comfortable side space for arrow buttons
   const availableSpreadWidth = Math.max(safeWidth - 136, 560);
   const maxPageWidthByWidth = availableSpreadWidth / 2;
-  const maxPageHeight = Math.max(safeHeight - 36, 460);
+  const maxPageHeight = Math.max(safeHeight - 36, 1);
 
   let height = maxPageHeight;
   let width = height * A4_RATIO;

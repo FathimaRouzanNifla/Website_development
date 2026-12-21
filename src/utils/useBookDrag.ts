@@ -211,13 +211,17 @@ export function useBookDrag({ canGoNext, canGoPrev, onNext, onPrevious }: BookDr
       const forward = dx < 0;
       if (forward ? !canGoNext : !canGoPrev) return;
       active.direction = forward ? 'forward' : 'backward';
-      if (reduced()) return;
+      // Manual feedback follows the finger even with reduced motion.
+      // Automatic release and button animations still respect that preference.
       const pages = previous.current;
       fold.current = paper(pages[forward ? pages.length - 1 : 0], active.direction, active.origin);
       event.currentTarget.dataset.dragging = 'true';
       setDragDirection(active.direction);
     }
-    active.progress = Math.min(.99, Math.max(0, (active.direction === 'forward' ? -dx : dx) / active.width));
+    const distance = Math.max(0, active.direction === 'forward' ? -dx : dx);
+    // Give the first few pixels of a corner pull a visible lip beyond the fingertip.
+    const lift = active.corner ? Math.min(14, distance * .8) : 0;
+    active.progress = Math.min(.99, (distance + lift) / active.width);
     if (!fold.current || cleanup.current) return;
     const frame = requestAnimationFrame(() => {
       cleanup.current = null;
